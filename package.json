@@ -1,36 +1,52 @@
 {
-  "name": "vite-gettext",
+  "name": "vuepo",
   "version": "0.1.0",
   "description": "",
   "type": "module",
   "scripts": {
-    "build": "tsdown --dts src/index.ts src/cli.ts",
-    "test": "vitest",
+    "build": "tsdown",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "vitest",
+    "test:e2e": "playwright test",
     "test:coverage": "vitest --coverage"
   },
   "exports": {
     ".": "./dist/index.mjs",
-    "./cli": "./dist/cli.mjs"
+    "./cli": "./dist/cli.mjs",
+    "./extract": "./dist/extract/index.mjs",
+    "./types": "./dist/types.mjs",
+    "./vite": "./dist/vite/index.mjs",
+    "./vite-client": "./dist/vite-client.mjs",
+    "./vue": "./dist/vue.mjs",
+    "./package.json": "./package.json"
   },
   "bin": {
-    "vite-gettext": "./dist/cli.mjs"
+    "vuepo": "./dist/cli.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@vue/compiler-core": "^3.5.41",
-    "estree-walker": "^3.0.3",
-    "zimmerframe": "^1.1.4",
+    "@hypersphere/omnibus": "^0.1.6",
+    "oxc-walker": "^1.1.1",
+    "vuepo-sub": "link:/Users/max/Documents/Projects/vuepo-sub",
     "zod": "^4.4.3",
     "zodline": "^0.3.0"
   },
   "devDependencies": {
-    "@types/estree": "^1.0.9",
+    "@oxc-project/types": "^0.146.0",
+    "@playwright/test": "^1.64.1",
+    "@types/gettext-parser": "^9.0.0",
     "@types/node": "^26.2.0",
+    "@vitejs/plugin-vue": "^6.0.10",
     "@vitest/coverage-v8": "4.1.10",
+    "@vue/compiler-core": "^3.5.41",
     "acorn": "^8.18.0",
+    "gettext-parser": "^9.1.1",
+    "oxc-parser": "^0.144.0",
+    "playwright": "^1.64.1",
     "prettier": "^3.9.6",
+    "rolldown": "^1.2.13",
     "tsdown": "^0.22.14",
     "typescript": "^7.0.2",
     "vite": "^8.2.1",
@@ -41,7 +57,16 @@
     "vite": ">7",
     "vue": "^3.5.0"
   },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
   "prettier": {
     "singleQuote": true
-  }
+  },
+  "packageManager": "pnpm@11.22.0"
 }

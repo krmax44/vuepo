@@ -1,0 +1,22 @@
+[
+  {
+    "args": [
+      "universe",
+      "`Hello World!`",
+    ],
+    "file": "fixtures/vue/Contextual.vue",
+    "line": 2,
+    "method": "pgettext",
+  },
+  {
+    "args": [
+      "galaxies",
+      "`Hello World!`",
+      "`Hello Worlds!`",
+      1,
+    ],
+    "file": "fixtures/vue/Contextual.vue",
+    "line": 4,
+    "method": "npgettext",
+  },
+]

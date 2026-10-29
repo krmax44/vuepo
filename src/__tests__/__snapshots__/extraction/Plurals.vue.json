@@ -1,0 +1,36 @@
+[
+  {
+    "args": [
+      "`Hello World`",
+      "`Hello Worlds`",
+      1,
+    ],
+    "file": "fixtures/vue/Plurals.vue",
+    "line": 2,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "`Hello
+
+    
+
+    World!`",
+      "`Hello Worlds!`",
+      1,
+    ],
+    "file": "fixtures/vue/Plurals.vue",
+    "line": 8,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      ""Hello World"",
+      ""Hello Worlds"",
+      1,
+    ],
+    "file": "fixtures/vue/Plurals.vue",
+    "line": 16,
+    "method": "ngettext",
+  },
+]

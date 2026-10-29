@@ -1,0 +1,40 @@
+[
+  {
+    "args": [
+      "'Hello World from a JS file!'",
+    ],
+    "file": "fixtures/js/basic.js",
+    "line": 3,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "`{0} JavaScript`",
+      "`{0} JavaScripts`",
+      "5",
+    ],
+    "file": "fixtures/js/basic.js",
+    "line": 4,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "'js context'",
+      "`Hello World!`",
+    ],
+    "file": "fixtures/js/basic.js",
+    "line": 5,
+    "method": "pgettext",
+  },
+  {
+    "args": [
+      ""js context"",
+      "'JavaScript'",
+      "'JavaScripts'",
+      "5",
+    ],
+    "file": "fixtures/js/basic.js",
+    "line": 6,
+    "method": "npgettext",
+  },
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "args": [
+      "'Hello World!'",
+    ],
+    "file": "fixtures/ts/basic.ts",
+    "line": 1,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "`Hello {0}`",
+    ],
+    "file": "fixtures/ts/basic.ts",
+    "line": 2,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "`Foo {0}`",
+      "`Bar {0}`",
+      "3",
+    ],
+    "file": "fixtures/ts/basic.ts",
+    "line": 3,
+    "method": "ngettext",
+  },
+]

@@ -1,0 +1,16 @@
+import { vuepo } from 'vuepo:client';
+import { foo } from 'vuepo-sub/foo';
+
+console.log('client', vuepo);
+await vuepo.setLocale('de');
+
+const app = document.querySelector<HTMLDivElement>('#app')!;
+
+app.innerText = foo();
+
+document.querySelectorAll('button').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    await vuepo.setLocale(btn.value);
+    app.innerText = foo();
+  });
+});

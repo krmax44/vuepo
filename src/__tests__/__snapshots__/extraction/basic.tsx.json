@@ -1,0 +1,42 @@
+[
+  {
+    "args": [
+      "`{0} bar`",
+    ],
+    "file": "fixtures/ts/basic.tsx",
+    "line": 1,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "'Hello World!'",
+    ],
+    "file": "fixtures/ts/basic.tsx",
+    "line": 2,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "`in mollit elit sit`",
+    ],
+    "file": "fixtures/ts/basic.tsx",
+    "line": 3,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "`anim dolore laborum amet`",
+    ],
+    "file": "fixtures/ts/basic.tsx",
+    "line": 4,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "`in {0} bar`",
+    ],
+    "file": "fixtures/ts/basic.tsx",
+    "line": 5,
+    "method": "gettext",
+  },
+]

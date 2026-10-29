@@ -1,0 +1,104 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/__tests__/fixtures/js/basic.js:3
+msgid "Hello World from a JS file!"
+msgstr "Hallo Welt aus einer JS Datei!"
+
+#: src/__tests__/fixtures/js/basic.js:4
+msgid "{0} JavaScript"
+msgid_plural "{0} JavaScripts"
+msgstr[0] "{0} JavaScript"
+msgstr[1] "{0} JavaScripts"
+
+#: src/__tests__/fixtures/js/basic.js:5
+msgctxt "js context"
+msgid "Hello World!"
+msgstr "Hallo Welt!"
+
+#: src/__tests__/fixtures/js/basic.jsx:1
+#: src/__tests__/fixtures/js/template.js:1 src/__tests__/fixtures/ts/basic.ts:1
+#: src/__tests__/fixtures/ts/basic.tsx:2 src/__tests__/fixtures/vue/Basic.vue:7
+#: src/__tests__/fixtures/vue/BasicOptions.vue:11
+msgid "Hello World!"
+msgstr "Hallo Welt!"
+
+#: src/__tests__/fixtures/js/basic.jsx:2
+msgid "Hello"
+msgstr "Hallo"
+
+#: src/__tests__/fixtures/js/basic.jsx:2
+msgid "World"
+msgstr "Welt"
+
+#: src/__tests__/fixtures/js/template.js:2 src/__tests__/fixtures/ts/basic.ts:2
+msgid "Hello {0}"
+msgstr "Hallo {0}"
+
+#: src/__tests__/fixtures/js/template.js:3 src/__tests__/fixtures/ts/basic.ts:3
+msgid "Foo {0}"
+msgid_plural "Bar {0}"
+msgstr[0] "Foo {0}"
+msgstr[1] "Bar {0}"
+
+#: src/__tests__/fixtures/ts/basic.tsx:1
+msgid "{0} bar"
+msgstr ""
+
+#: src/__tests__/fixtures/ts/basic.tsx:3
+msgid "in mollit elit sit"
+msgstr ""
+
+#: src/__tests__/fixtures/ts/basic.tsx:5
+msgid "in {0} bar"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Basic.vue:2
+#: src/__tests__/fixtures/vue/BasicOptions.vue:4
+msgid "Hello World from the script block!"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Basic.vue:3
+#: src/__tests__/fixtures/vue/BasicOptions.vue:5
+msgid "Foo"
+msgid_plural "Bar"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Basic.vue:8
+#: src/__tests__/fixtures/vue/BasicOptions.vue:12
+msgid "Hello World! This is a test!"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Plurals.vue:2
+#: src/__tests__/fixtures/vue/Plurals.vue:16
+msgid "Hello World"
+msgid_plural "Hello Worlds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Plurals.vue:8
+msgid ""
+"Hello\n"
+"\n"
+"    \n"
+"\n"
+"    World!"
+msgid_plural "Hello Worlds!"
+msgstr[0] ""
+msgstr[1] ""

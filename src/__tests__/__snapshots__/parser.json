@@ -1,0 +1,178 @@
+[
+  {
+    "context": "",
+    "messageId": "Hello World from a JS file!",
+    "messages": [
+      "Hallo Welt aus einer JS Datei!",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/js/basic.js:3",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "{0} JavaScript",
+    "messages": [
+      "{0} JavaScript",
+      "{0} JavaScripts",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/js/basic.js:4",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Hello World!",
+    "messages": [
+      "Hallo Welt!",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/js/basic.jsx:1",
+      "src/__tests__/fixtures/js/template.js:1 src/__tests__/fixtures/ts/basic.ts:1",
+      "src/__tests__/fixtures/ts/basic.tsx:2 src/__tests__/fixtures/vue/Basic.vue:7",
+      "src/__tests__/fixtures/vue/BasicOptions.vue:11",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Hello",
+    "messages": [
+      "Hallo",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/js/basic.jsx:2",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "World",
+    "messages": [
+      "Welt",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/js/basic.jsx:2",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Hello {0}",
+    "messages": [
+      "Hallo {0}",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/js/template.js:2 src/__tests__/fixtures/ts/basic.ts:2",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Foo {0}",
+    "messages": [
+      "Foo {0}",
+      "Bar {0}",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/js/template.js:3 src/__tests__/fixtures/ts/basic.ts:3",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "{0} bar",
+    "messages": [
+      "",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/ts/basic.tsx:1",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "in mollit elit sit",
+    "messages": [
+      "",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/ts/basic.tsx:3",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "in {0} bar",
+    "messages": [
+      "",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/ts/basic.tsx:5",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Hello World from the script block!",
+    "messages": [
+      "",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/vue/Basic.vue:2",
+      "src/__tests__/fixtures/vue/BasicOptions.vue:4",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Foo",
+    "messages": [
+      "",
+      "",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/vue/Basic.vue:3",
+      "src/__tests__/fixtures/vue/BasicOptions.vue:5",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Hello World! This is a test!",
+    "messages": [
+      "",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/vue/Basic.vue:8",
+      "src/__tests__/fixtures/vue/BasicOptions.vue:12",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Hello World",
+    "messages": [
+      "",
+      "",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/vue/Plurals.vue:2",
+      "src/__tests__/fixtures/vue/Plurals.vue:16",
+    ],
+  },
+  {
+    "context": "",
+    "messageId": "Hello
+
+    
+
+    World!",
+    "messages": [
+      "",
+      "",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/vue/Plurals.vue:8",
+    ],
+  },
+  {
+    "context": "js context",
+    "messageId": "Hello World!",
+    "messages": [
+      "Hallo Welt!",
+    ],
+    "sources": [
+      "src/__tests__/fixtures/js/basic.js:5",
+    ],
+  },
+]

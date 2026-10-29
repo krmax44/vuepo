@@ -1,0 +1,36 @@
+[
+  {
+    "args": [
+      "'Hello World from the script block!'",
+    ],
+    "file": "fixtures/vue/BasicOptions.vue",
+    "line": 4,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "'Foo'",
+      "'Bar'",
+      "5",
+    ],
+    "file": "fixtures/vue/BasicOptions.vue",
+    "line": 5,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      ""Hello World!"",
+    ],
+    "file": "fixtures/vue/BasicOptions.vue",
+    "line": 11,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "`Hello World! This is a test!`",
+    ],
+    "file": "fixtures/vue/BasicOptions.vue",
+    "line": 12,
+    "method": "gettext",
+  },
+]

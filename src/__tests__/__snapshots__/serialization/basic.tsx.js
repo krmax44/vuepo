@@ -1,0 +1,5 @@
+gettext(`{0} bar`)
+gettext('Hello World!')
+gettext(`in mollit elit sit`)
+ngettext(`anim dolore laborum amet`)
+gettext(`in {0} bar`)

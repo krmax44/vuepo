@@ -16,10 +16,13 @@
         "allowImportingTsExtensions": false,
         "noEmit": false,
         "lib": [
+            "DOM",
             "esnext"
         ],
         "types": [
-            "node"
+            "node",
+            "vite/client",
+            "vuepo/client"
         ],
         "outDir": "./dist",
         "rootDir": "./src"

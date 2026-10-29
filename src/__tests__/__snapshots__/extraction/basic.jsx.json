@@ -1,0 +1,26 @@
+[
+  {
+    "args": [
+      "'Hello World!'",
+    ],
+    "file": "fixtures/js/basic.jsx",
+    "line": 1,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "'Hello'",
+    ],
+    "file": "fixtures/js/basic.jsx",
+    "line": 2,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "'World'",
+    ],
+    "file": "fixtures/js/basic.jsx",
+    "line": 2,
+    "method": "gettext",
+  },
+]

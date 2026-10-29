@@ -1,221 +1,180 @@
-import {
-  mkdtempDisposable,
-  mkdir,
-  readFile,
-  writeFile,
-  access,
-} from 'node:fs/promises';
-import path from 'node:path';
-import { tmpdir } from 'node:os';
-import { extract } from './template';
-import { parse } from 'vue/compiler-sfc';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { SFCSerializer } from './serializer';
-import { extractionOptionsSchema, type ExtractionOptions } from './types';
+import { Omnibus } from '@hypersphere/omnibus';
+import type {
+  Locale,
+  CodeTranslation,
+  PoTranslation,
+  ResolvedPoTranslation,
+  Message,
+  TemplateMessage,
+} from './types';
 
-export class VueXGetText {
-  public vueFiles: string[];
-  public jsTsFiles: string[];
-  public options: ExtractionOptions;
+interface EventDefinitions {
+  'locale-changed': [locale: Locale];
+  'pre-locale-change': [locale: Locale];
+}
+
+export class Vuepo extends Omnibus<EventDefinitions> {
+  public messages: Record<string, PoTranslation[]>;
+  public currentLocale: Locale;
+  private messageMap?: Map<string, PoTranslation>;
 
   constructor(
-    public files: string[],
-    public root: string,
-    public output: string,
-    options?: ExtractionOptions,
+    public locales: Locale[],
+    public baseLocale: string,
+    currentLocale: string,
   ) {
-    this.vueFiles = files.filter((f) => f.endsWith('.vue'));
-    this.jsTsFiles = files.filter(
-      (f) => f.endsWith('.js') || f.endsWith('.ts'),
-    );
-    this.options = extractionOptionsSchema.parse(options ?? {});
+    super();
+    this.messages = Object.fromEntries(locales.map((l) => [l.name, []]));
+    this.currentLocale = this.getLocale(currentLocale);
   }
 
-  async extractMessages() {
-    const { path: tmp, remove: removeTmpDir } = await mkdtempDisposable(
-      path.join(tmpdir(), 'vuexgettext-'),
+  public addMessages(localeCode: string, messages: PoTranslation[]) {
+    if (!this.messages[localeCode]) throw new Error('Unknown locale');
+
+    this.messages[localeCode].push(...messages);
+    if (localeCode === this.currentLocale.name) this.updateMessageMap();
+  }
+
+  public hashTranslation({
+    messageId,
+    pluralId,
+    context,
+    module,
+  }: CodeTranslation) {
+    return [messageId, pluralId, context, module]
+      .map((s) => s ?? '')
+      .join('\0');
+  }
+
+  public getLocale(localeCode: string) {
+    const locale = this.locales.find((l) => l.name === localeCode);
+    if (!locale)
+      throw new Error('The requested locale was not provided in `locales`.');
+
+    return locale;
+  }
+
+  public async setLocale(localeCode: string) {
+    const locale = this.getLocale(localeCode);
+    await this.trigger('pre-locale-change', locale);
+
+    this.currentLocale = locale;
+    this.updateMessageMap();
+    this.trigger('locale-changed', locale);
+  }
+
+  public updateMessageMap() {
+    this.messageMap = new Map(
+      this.messages[this.currentLocale.name]!.map((m) => [
+        this.hashTranslation(m),
+        m,
+      ]),
     );
+  }
 
-    try {
-      const srcDir = path.join(tmp, 'src');
+  public interpolate(string: string, values: any[]): string {
+    return values.reduce((s: string, v, i) => s.replace(`{${i}}`, v), string);
+  }
 
-      const folders = new Set<string>();
-      const rewrittenFiles = [];
-      const promises = [];
+  public getMessage(
+    messageId: Message,
+    pluralId?: Message,
+    context?: string,
+  ): ResolvedPoTranslation {
+    const resolve = (m: Message): string =>
+      typeof m === 'object' ? m.string : m;
 
-      for (const file of this.vueFiles) {
-        const relative = path.relative(this.root, file);
-        const rewritten = path.join(srcDir, relative);
-        rewrittenFiles.push(relative);
-        const { dir } = path.parse(rewritten);
+    const resolvedMessage = resolve(messageId);
+    const resolvedPlural = pluralId ? resolve(pluralId) : undefined;
 
-        // TODO: handle parent folders
-        if (!folders.has(dir)) {
-          await mkdir(dir, { recursive: true });
-          folders.add(dir);
-        }
+    const hash = this.hashTranslation({
+      messageId: resolvedMessage,
+      pluralId: resolvedPlural,
+      context,
+    });
 
-        const code = await readFile(file, 'utf-8');
-        const parsed = parse(code);
-        const { translations } = extract(parsed);
+    let translation: PoTranslation | ResolvedPoTranslation | undefined =
+      this.messageMap?.get(hash);
 
-        const serializer = new SFCSerializer(parsed, translations);
+    if (!translation) {
+      // fallback to base language
+      translation = {
+        messages: resolvedPlural
+          ? [resolvedMessage, resolvedPlural]
+          : [resolvedMessage],
+        context,
+        fallback: true,
+      };
 
-        promises.push(writeFile(rewritten, serializer.serialize(), 'utf-8'));
-      }
-
-      const hasVueFiles = this.vueFiles.length !== 0;
-      const hasJsFiles = this.jsTsFiles.length !== 0;
-      let vueFileList, jsFileList;
-
-      if (hasVueFiles) {
-        vueFileList = path.join(tmp, 'vueFileList.txt');
-        promises.push(
-          writeFile(vueFileList, rewrittenFiles.join('\n'), 'utf-8'),
+      if (this.currentLocale?.name !== this.baseLocale) {
+        console.error(
+          '[vuepo] Did not find translation for message',
+          resolvedMessage,
         );
       }
-
-      if (hasJsFiles) {
-        jsFileList = path.join(tmp, 'jsFileList.txt');
-        const jsFileListContent = this.jsTsFiles
-          .map((file) => path.relative(this.root, file))
-          .join('\n');
-        promises.push(writeFile(jsFileList, jsFileListContent, 'utf-8'));
-      }
-
-      await Promise.all(promises);
-
-      const messageFiles = [];
-
-      if (hasVueFiles) {
-        const vuePo = path.join(tmp, 'vue.po');
-
-        const vueCode = await this.spawnXGetText(vueFileList!, vuePo, srcDir);
-
-        if (vueCode !== 0) {
-          throw Error('Could not extract messages');
-        }
-
-        messageFiles.push(vuePo);
-      }
-
-      if (hasJsFiles) {
-        const jsPo = path.join(tmp, 'js.po');
-
-        const jsCode = await this.spawnXGetText(jsFileList!, jsPo, this.root);
-
-        if (jsCode !== 0) {
-          throw Error('Could not extract messages');
-        }
-
-        messageFiles.push(jsPo);
-      }
-
-      if (messageFiles.length) {
-        await this.mergeMessages(messageFiles, this.output, tmp);
-      } else {
-        throw new Error('No files found.');
-      }
-    } finally {
-      await removeTmpDir();
     }
+
+    const messages =
+      typeof messageId === 'object'
+        ? translation.messages.map((p) => this.interpolate(p, messageId.values))
+        : translation.messages;
+
+    return { messages, context };
   }
 
-  spawnXGetText(
-    fileList: string,
-    output: string,
-    cwd: string,
-    args: string[] = [],
-  ) {
-    if (this.options.omitHeader) {
-      args.push('--omit-header');
-    }
-
-    return this.run(
-      'xgettext',
-      [
-        '--language=JavaScript',
-        '--force-po',
-        '--from-code',
-        this.options.encoding,
-        '--files-from',
-        fileList,
-        // '--omit-header',
-        '--output',
-        output,
-        ...args,
-      ],
-      {
-        cwd,
-      },
-    );
-  }
-
-  async mergeMessages(files: string[], output: string, tmp: string) {
-    let poExists;
-
-    try {
-      await access(output);
-      poExists = true;
-    } catch {
-      poExists = false;
-    }
-
-    if (poExists) {
-      const merged = path.join(tmp, 'merged.po');
-      const cat = await this.run(
-        'msgcat',
-        ['--sort-by-file', '--output', merged, ...files],
-        {},
-      );
-
-      if (cat != 0) {
-        throw new Error('Could not merge messages');
-      }
-
-      const mergeArgs = [
-        '--update',
-        '--previous',
-        '--backup=none',
-        output,
-        merged,
-      ];
-
-      if (!this.options.fuzzy) {
-        mergeArgs.unshift('--no-fuzzy-matching');
-      }
-
-      const merge = await this.run('msgmerge', mergeArgs, {});
-
-      if (merge != 0) {
-        throw new Error('Could not merge messages');
-      }
+  public gettext(
+    message: Message | TemplateStringsArray,
+    ...values: any[]
+  ): string | undefined {
+    if (Array.isArray(message)) {
+      return this.getMessage(t(message as TemplateStringsArray, ...values))
+        ?.messages[0];
     } else {
-      const cat = await this.run(
-        'msgcat',
-        ['--sort-by-file', '--output', output, ...files],
-        {},
-      );
-
-      if (cat != 0) {
-        throw new Error('Could not merge messages');
-      }
+      return this.getMessage(message as Message)?.messages[0];
     }
   }
 
-  private async run(...args: Parameters<typeof spawn>) {
-    const spawnedProcess = spawn(...args);
-
-    spawnedProcess.stdout?.on('data', (d) => {
-      process.stdout.write(d);
-    });
-
-    spawnedProcess.stderr?.on('data', (d) => {
-      process.stderr.write(d);
-    });
-
-    const [code] = await once(spawnedProcess, 'close');
-    return code;
+  public pgettext(context: string, message: Message): string | undefined {
+    return this.getMessage(message, undefined, context)?.messages[0];
   }
+
+  public ngettext<T extends Message>(
+    message: T,
+    plural: T,
+    number: number,
+  ): string | undefined {
+    return this._npgettext(undefined, message, plural, number);
+  }
+
+  public npgettext<T extends Message>(
+    context: string,
+    message: T,
+    plural: T,
+    number: number,
+  ): string | undefined {
+    return this._npgettext(context, message, plural, number);
+  }
+
+  private _npgettext<T extends Message>(
+    context: string | undefined,
+    message: T,
+    plural: T,
+    number: number,
+  ): string | undefined {
+    const translation = this.getMessage(message, plural, context);
+    const n = +this.currentLocale.plural(number);
+    return translation.messages[n];
+  }
+}
+
+export function t(
+  strings: TemplateStringsArray,
+  ...values: any[]
+): TemplateMessage {
+  return {
+    string: strings
+      .flatMap((s, i) => (i < values.length ? [s, `{${i}}`] : s))
+      .join(''),
+    values,
+  };
 }
