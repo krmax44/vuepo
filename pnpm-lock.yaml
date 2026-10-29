@@ -4,9 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  vuepo-sub: link:../vuepo-sub
-
 importers:
 
   .:
@@ -17,9 +14,6 @@ importers:
       oxc-walker:
         specifier: ^1.1.1
         version: 1.1.1(@oxc-project/types@0.146.0)(oxc-parser@0.144.0)(rolldown@1.2.13)
-      vuepo-sub:
-        specifier: link:../vuepo-sub
-        version: link:../vuepo-sub
       zod:
         specifier: ^4.4.3
         version: 4.4.3
@@ -54,6 +48,9 @@ importers:
       gettext-parser:
         specifier: ^9.1.1
         version: 9.1.1
+      gtxt-nested-test-project:
+        specifier: ^1.0.0
+        version: 1.0.0
       oxc-parser:
         specifier: ^0.144.0
         version: 0.144.0
@@ -825,6 +822,9 @@ packages:
   gettext-parser@9.1.1:
     resolution: {integrity: sha512-ZLeqWPz9OMNrTgMuww0C22kkcNqis+e4059R94t7L7ERlZ2rUNpiDbaAUus+esBC6uBAQWbS9N+R5vJIJg//lw==}
     engines: {node: '>=20'}
+
+  gtxt-nested-test-project@1.0.0:
+    resolution: {integrity: sha512-IjuvDwi+A/B+1nvWPpsz3x4xASqcV03QsUu2Aiwr/4nStsX6z8t5OkS9CfS5b2RkMJvkNxEjGkOs1CHKk0oR7g==}
 
   has-flag@4.0.0:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
@@ -1781,6 +1781,8 @@ snapshots:
     dependencies:
       content-type: 1.0.5
       encoding: 0.1.13
+
+  gtxt-nested-test-project@1.0.0: {}
 
   has-flag@4.0.0: {}
 

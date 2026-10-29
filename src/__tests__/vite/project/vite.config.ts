@@ -16,7 +16,9 @@ export default defineConfig({
       localeDir: './src/locale',
       locales: ['de', 'en', 'fr'],
       defaultLocale: 'en',
-      dependencies: [{ package: /vuepo-sub/, localeDir: 'src/locale' }],
+      dependencies: [
+        { package: /gtxt-nested-test-project/, localeDir: 'src/locale' },
+      ],
     }),
   ],
 });

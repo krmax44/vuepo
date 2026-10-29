@@ -1,5 +1,5 @@
 import { vuepo } from 'vuepo:client';
-import { foo } from 'vuepo-sub/foo';
+import { foo } from 'gtxt-nested-test-project/foo';
 
 console.log('client', vuepo);
 await vuepo.setLocale('de');
