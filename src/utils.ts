@@ -11,3 +11,7 @@ export function functionByIdentifierMap(functions: GettextFunctions) {
 export function serializeString(s: string) {
   return `\`${s.replaceAll('`', '\`').replaceAll('${', '\${')}\``;
 }
+
+export function removeVersionQueryString(s: string) {
+  return s.split('?v=', 1)[0];
+}

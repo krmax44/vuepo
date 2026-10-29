@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { ModuleInfo, PluginContext } from 'rolldown';
 import { lstat, readFile } from 'node:fs/promises';
 import { hashString, isDependency, removeLineNo } from './utils';
+import { removeVersionQueryString } from '../utils';
 
 export interface VuepoPluginOptions {
   locales: string[];
@@ -205,8 +206,10 @@ export class VuepoVite {
     const { environment } = this.pluginCtx;
 
     if (environment.mode === 'dev') {
+      debugger;
+      const normalizedModuleId = removeVersionQueryString(moduleId);
       const depInfoList = environment.depsOptimizer?.metadata.depInfoList;
-      const match = depInfoList?.find((d) => d.id === moduleId);
+      const match = depInfoList?.find((d) => d.file === normalizedModuleId);
 
       if (match && match.src) {
         modulePath = match.src;
