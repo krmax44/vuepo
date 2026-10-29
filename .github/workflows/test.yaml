@@ -20,5 +20,7 @@ jobs:
         run: sudo apt update && sudo apt install gettext
       - name: Install browsers
         run: pnpm playwright install --with-deps
+      - name: Build
+        run: pnpm build
       - name: Test
         run: pnpm run test:coverage && pnpm run test:e2e
