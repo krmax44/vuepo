@@ -4,7 +4,7 @@ import type { InjectionKey } from 'vue';
 
 export interface GettextCall {
   args: Array<string | number>;
-  method: keyof GettextFunctions;
+  method: GettextFunction;
   file: string;
   line: number;
 }
@@ -31,6 +31,13 @@ export type ResolvedPoTranslation = Pick<
 
 export type ReferencedPoTranslation = PoTranslation & { sources: string[] };
 
+export type TranslationRequest = {
+  messageId: string;
+  pluralId?: string;
+  context?: string;
+  n?: number;
+};
+
 export interface TemplateMessage {
   string: string;
   values: any[];
@@ -43,13 +50,18 @@ export interface Locale {
   plural: (n: number) => number | boolean;
 }
 
-export const gettextFunctionsSchema = z.object({
-  gettext: z.array(z.string()),
-  ngettext: z.array(z.string()),
-  pgettext: z.array(z.string()),
-  npgettext: z.array(z.string()),
-});
+export const gettextFunctions = [
+  'gettext',
+  'ngettext',
+  'pgettext',
+  'npgettext',
+] as const;
+export type GettextFunction = (typeof gettextFunctions)[number];
 
+export const gettextFunctionsSchema = z.record(
+  z.union(gettextFunctions.map((fn) => z.literal(fn))),
+  z.array(z.string()),
+);
 export type GettextFunctions = z.infer<typeof gettextFunctionsSchema>;
 
 export const extractionOptionsSchema = z.object({

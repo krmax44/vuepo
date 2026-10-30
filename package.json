@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "build": "tsdown",
-    "test": "pnpm test:unit && pnpm test:e2e",
+    "test": "vitest run && playwright test",
     "test:unit": "vitest",
     "test:e2e": "playwright test",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest run --coverage"
   },
   "exports": {
     ".": "./dist/index.mjs",

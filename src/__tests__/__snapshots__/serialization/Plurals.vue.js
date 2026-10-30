@@ -5,11 +5,11 @@ ngettext(`Hello World`, `Hello Worlds`, 1)
 
 
 
-ngettext(`Hello
+ngettext(`Hello World!`, `Hello Worlds!`, 1)
 
-    
 
-    World!`, `Hello Worlds!`, 1)
+
+
 
 
 

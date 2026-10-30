@@ -16,9 +16,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/page1.js:4
+#: src/App.vue:3
 msgid "Hello World!"
 msgstr "Hallo Welty!"
+
+#: src/App.vue:3
+msgid "Hello {0} World!"
+msgstr "Hallo {0} Welt!"
 
 #: src/page2.ts:4
 msgid "Lorem ipsum"

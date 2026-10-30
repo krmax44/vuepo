@@ -1,9 +1,8 @@
-import type { ModuleNode, ResolvedConfig, ViteDevServer } from 'vite';
-import { VuepoParser } from '../parse';
-import type { PoTranslation, ReferencedPoTranslation } from '../types';
 import path from 'node:path';
-import type { ModuleInfo, PluginContext } from 'rolldown';
 import { lstat, readFile } from 'node:fs/promises';
+import type { ModuleNode, ResolvedConfig, ViteDevServer } from 'vite';
+import type { PoTranslation, ReferencedPoTranslation } from '../types';
+import type { ModuleInfo, PluginContext } from 'rolldown';
 import {
   hashString,
   isDependency,
@@ -32,10 +31,6 @@ export class VuepoVite {
   private mainPackage: VuepoPackage;
   private packages = new Map<string, VuepoPackage>();
   private packagesByModule = new Map<string, VuepoPackage>();
-  private packageParsers = new Map<string, VuepoParser>();
-  private translations: Record<string, PackagedTranslation[]> = {};
-  private dependencies = new Map<string, Dependency>();
-  public foundModules = new Set<string>();
   public moduleHashes = new Map<string, ModuleInfo | ModuleNode>();
   private dev: boolean;
 

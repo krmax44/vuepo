@@ -1,0 +1,20 @@
+[
+  {
+    "args": [
+      "`Hello {0} World`",
+    ],
+    "file": "fixtures/vue/Interpolation.vue",
+    "line": 2,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "`{0} Hello {1} World!`",
+      "`Hello Worlds!`",
+      1,
+    ],
+    "file": "fixtures/vue/Interpolation.vue",
+    "line": 8,
+    "method": "ngettext",
+  },
+]

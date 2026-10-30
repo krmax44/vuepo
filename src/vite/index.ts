@@ -94,5 +94,8 @@ ${[...loadableLocale].map((l, i) => `${i === 0 ? 'if' : 'else if'} (name === '${
     async configResolved(_config) {
       config = _config;
     },
+    watchChange(id) {
+      // TODO: clear module cache when po file changes
+    },
   };
 }

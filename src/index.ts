@@ -6,6 +6,7 @@ import type {
   ResolvedPoTranslation,
   Message,
   TemplateMessage,
+  TranslationRequest,
 } from './types';
 
 interface EventDefinitions {
@@ -164,6 +165,18 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     const translation = this.getMessage(message, plural, context);
     const n = +this.currentLocale.plural(number);
     return translation.messages[n];
+  }
+
+  public auto({ messageId, pluralId, context, n }: TranslationRequest) {
+    if (pluralId !== undefined && context !== undefined && n !== undefined) {
+      return this.npgettext(context, messageId, pluralId, n);
+    } else if (pluralId !== undefined && n !== undefined) {
+      return this.ngettext(messageId, pluralId, n);
+    } else if (context !== undefined) {
+      return this.pgettext(context, messageId);
+    }
+
+    return this.gettext(messageId);
   }
 }
 

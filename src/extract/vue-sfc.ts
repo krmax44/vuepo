@@ -1,18 +1,20 @@
 import type {
   AttributeNode,
+  CallExpression,
   DirectiveNode,
   ElementNode,
   Node,
   SimpleExpressionNode,
-  SourceLocation,
 } from '@vue/compiler-core';
 import {
   NodeTypes,
   ExtractionWarning,
   type GettextFunctions,
   type GettextCall,
+  gettextFunctions,
+  type GettextFunction,
 } from '../types';
-import { parse, type SFCParseResult } from 'vue/compiler-sfc';
+import { parse } from 'vue/compiler-sfc';
 import { walk } from './walk';
 import { serializeString } from '../utils';
 import { extractOxc } from './oxc';
@@ -51,13 +53,20 @@ export class VueTranslation {
     const propMessage = this.getPropMessage(node, keyword);
     if (propMessage) return propMessage;
 
-    const contentChildren = node.children.filter(
-      (child) => child.type != NodeTypes.ELEMENT,
-    );
-    const message = contentChildren
-      .map((c) => c.loc.source)
-      .join('')
-      .trim();
+    const elements: string[] = [];
+    let i = 0;
+
+    for (const child of node.children) {
+      if (child === this.pluralNode) continue;
+
+      if (child.type === NodeTypes.TEXT) {
+        elements.push(child.content.trim());
+      } else {
+        elements.push(`{${i++}}`);
+      }
+    }
+
+    const message = elements.join(' ');
 
     if (!message) {
       throw new ExtractionWarning(
@@ -101,7 +110,7 @@ export class VueTranslation {
 
   gettextCall(): GettextCall {
     const { messageId, pluralId, context } = this;
-    let method: keyof GettextFunctions;
+    let method: GettextFunction;
     let args: Array<string | number>;
 
     if (pluralId && context) {
@@ -161,6 +170,7 @@ export function extractVue(
           next();
         }
       },
+      // TODO: handle gettext function calls in template text interpolation
     },
   );
 
