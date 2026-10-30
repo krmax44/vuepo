@@ -4,8 +4,13 @@ import type { PoTranslation, ReferencedPoTranslation } from '../types';
 import path from 'node:path';
 import type { ModuleInfo, PluginContext } from 'rolldown';
 import { lstat, readFile } from 'node:fs/promises';
-import { hashString, isDependency, removeLineNo } from './utils';
-import { removeVersionQueryString } from '../utils';
+import {
+  hashString,
+  isDependency,
+  removeLineNo,
+  removeQueryString,
+} from './utils';
+import { VuepoPackage, type Dependency } from './package';
 
 export interface VuepoPluginOptions {
   locales: string[];
@@ -21,14 +26,12 @@ type PackagedTranslation = {
   dependency?: Dependency;
 };
 
-interface Dependency {
-  root: string;
-  localePath: string;
-  packageName: string;
-}
+const MAIN_PACKAGE = Symbol();
 
 export class VuepoVite {
-  public parser: VuepoParser;
+  private mainPackage: VuepoPackage;
+  private packages = new Map<string, VuepoPackage>();
+  private packagesByModule = new Map<string, VuepoPackage>();
   private packageParsers = new Map<string, VuepoParser>();
   private translations: Record<string, PackagedTranslation[]> = {};
   private dependencies = new Map<string, Dependency>();
@@ -42,10 +45,13 @@ export class VuepoVite {
     private server: ViteDevServer,
     private pluginCtx: PluginContext,
   ) {
-    this.parser = new VuepoParser(
+    this.mainPackage = new VuepoPackage(
+      {
+        root: config.root,
+        localePath: options.localeDir,
+        packageName: MAIN_PACKAGE,
+      },
       options.locales,
-      options.localeDir,
-      config.root,
     );
     this.dev = this.pluginCtx.environment.mode === 'dev';
   }
@@ -129,6 +135,8 @@ export class VuepoVite {
     node: ModuleInfo,
     found: Set<ModuleInfo> = new Set([node]),
   ): Generator<ModuleInfo> {
+    if (node.id.startsWith('\0vuepo:')) return;
+
     for (const importedId of node.importedIds) {
       const imported = this.pluginCtx.getModuleInfo(importedId);
 
@@ -170,7 +178,7 @@ export class VuepoVite {
     const files = new Set<string>();
 
     for (const module of modules) {
-      if (module.id) files.add(module.id);
+      if (module.id) files.add(removeQueryString(module.id));
     }
 
     return files;
@@ -206,8 +214,7 @@ export class VuepoVite {
     const { environment } = this.pluginCtx;
 
     if (environment.mode === 'dev') {
-      debugger;
-      const normalizedModuleId = removeVersionQueryString(moduleId);
+      const normalizedModuleId = removeQueryString(moduleId);
       const depInfoList = environment.depsOptimizer?.metadata.depInfoList;
       const match = depInfoList?.find((d) => d.file === normalizedModuleId);
 
@@ -216,14 +223,14 @@ export class VuepoVite {
       }
     }
 
-    return this.findModuleLocaleRoot(modulePath, dependency.localeDir);
+    return { modulePath, localeDir: dependency.localeDir };
   }
 
-  public async findModuleLocaleRoot(moduleSrc: string, localeDir = 'locale') {
+  public async findPackage(moduleSrc: string, localeDir = 'locale') {
     let dir = path.dirname(moduleSrc);
-    const { root } = path.parse(moduleSrc);
+    let parentDir: string;
 
-    while (dir !== root) {
+    while ((parentDir = path.dirname(dir)) !== dir) {
       const packageJson = path.join(dir, 'package.json');
 
       try {
@@ -237,7 +244,7 @@ export class VuepoVite {
         if (stats.isDirectory()) return { root: dir, localePath, packageName };
       } catch {}
 
-      dir = path.dirname(dir);
+      dir = parentDir;
     }
 
     throw new Error(
@@ -245,65 +252,57 @@ export class VuepoVite {
     );
   }
 
-  public async updateTranslations(locale: string) {
-    this.translations[locale] = (await this.parser.parseLocale(locale)).map(
-      (translation) => ({ translation }),
-    );
-
-    for (const [pkg, parser] of this.packageParsers.entries()) {
-      const dependency = this.dependencies.get(pkg);
-
-      const translations = (await parser.parseLocale(locale)).map(
-        (translation) => ({ translation, dependency }),
-      );
-      this.translations[locale].push(...translations);
-    }
-  }
-
   public async getTranslations(
     locale: string,
     modules: Iterable<ModuleInfo | ModuleNode>,
   ): Promise<PoTranslation[]> {
-    const moduleFiles = this.idsOfModules(modules);
+    const moduleIds = new Set<string>();
 
-    for (const module of moduleFiles) {
-      const dependency = await this.getModulePackage(module);
+    const neededPackages = new Set<VuepoPackage>();
 
-      if (dependency) {
-        const { packageName, localePath, root } = dependency;
+    for (const module of modules) {
+      if (!module.id) continue;
+      const moduleId = removeQueryString(module.id);
+      moduleIds.add(moduleId);
 
-        if (!this.packageParsers.has(packageName)) {
-          const parser = new VuepoParser(
-            this.options.locales,
-            localePath,
-            root,
-          );
-          this.dependencies.set(packageName, dependency);
-          this.packageParsers.set(packageName, parser);
+      let modulePath = moduleId;
+      let vuepoPackage = this.packagesByModule.get(moduleId);
+
+      if (!vuepoPackage) {
+        const pkg = await this.getModulePackage(moduleId);
+
+        if (pkg) {
+          const { localeDir } = pkg;
+          modulePath = pkg.modulePath;
+
+          const dependency = await this.findPackage(modulePath, localeDir);
+          const { packageName } = dependency;
+
+          vuepoPackage = this.packages.get(packageName);
+
+          if (!vuepoPackage) {
+            vuepoPackage = new VuepoPackage(dependency, this.options.locales);
+            this.packages.set(packageName, vuepoPackage);
+          }
+        } else {
+          vuepoPackage = this.mainPackage;
         }
+
+        vuepoPackage.ownedModules.set(moduleId, modulePath);
+        this.packagesByModule.set(moduleId, vuepoPackage);
       }
+
+      neededPackages.add(vuepoPackage);
     }
 
-    if (moduleFiles.difference(this.foundModules)) {
-      await this.updateTranslations(locale);
-      this.foundModules = this.foundModules.union(moduleFiles);
+    const translations = [];
+
+    for (const vuepoPackage of neededPackages) {
+      translations.push(
+        ...(await vuepoPackage.getTranslations(locale, moduleIds)),
+      );
     }
 
-    return this.translations[locale]!.filter((t) =>
-      this.translationInModules(t, moduleFiles),
-    ).map(({ translation: _t }) => {
-      const translation = {
-        ..._t,
-        pluralId: undefined,
-        sources: undefined,
-      };
-
-      // remove unused attributes
-      for (const _key in translation) {
-        const key = _key as keyof typeof translation; // typescript foolery
-        if (translation[key] === undefined) delete translation[key];
-      }
-      return translation;
-    });
+    return translations;
   }
 }

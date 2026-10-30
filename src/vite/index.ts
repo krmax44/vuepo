@@ -8,12 +8,9 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
 
   return {
     name: 'vite-gettext',
-    // enforce: 'pre',
     resolveId: {
       filter: { id: /^vuepo.*$/ },
       handler(source, importer) {
-        console.log('foo', source, importer);
-
         if (!importer) {
           throw new Error("Can't handle import when importer is unknown");
         }
@@ -29,15 +26,12 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
         const params = new URLSearchParams(source.split('?')[1]);
         if (!params.has('moduleHash')) params.set('module', importer);
 
-        // handler.resolvedModules.add(importer);
-
         return `\0vuepo:${route}?${params}`;
       },
     },
     load: {
       filter: { id: /^\0vuepo:(client|translations)\?.*$/ },
       async handler(id) {
-        console.log('load handler', id);
         if (!handler) handler = new VuepoVite(options, config, server, this);
 
         const [_, route, params] = /^\0vuepo:(translations|client)\?(.*)$/.exec(
@@ -99,55 +93,6 @@ ${[...loadableLocale].map((l, i) => `${i === 0 ? 'if' : 'else if'} (name === '${
     },
     async configResolved(_config) {
       config = _config;
-    },
-    generateBundle(options, bundle) {
-      console.log('bundling!');
-      // console.log(util.inspect(bundle, false, null, false));
-    },
-    // async buildEnd() {
-    //   if (!handler) handler = new VuepoVite(options, config, server, this);
-    //   const data: any = {};
-
-    //   for (const moduleId of resolvedModules) {
-    //     data[moduleId] = {};
-    //     for (const locale of options.locales) {
-    //       if (locale === options.defaultLocale) continue;
-
-    //       const modules = new Set(handler.findParentModules(moduleId));
-    //       const moduleFiles = handler.idsOfModules(modules);
-
-    //       const translations = await handler.parser.parseLocale(locale!);
-
-    //       const moduleTranslations: PoTranslation[] = translations
-    //         .filter((t) =>
-    //           handler.translationInModules(t, moduleFiles, config.root),
-    //         )
-    //         .map(({ messageId, messages, context }) => ({
-    //           messageId,
-    //           messages,
-    //           context,
-    //         }));
-
-    //       data[moduleId][locale] = moduleTranslations;
-    //     }
-    //   }
-
-    //   this.emitFile({
-    //     fileName: '.vite/translations.json',
-    //     source: JSON.stringify(data),
-    //     type: 'asset',
-    //   });
-    // },
-    handleHotUpdate(ctx) {
-      // const mod = ctx.server.moduleGraph.getModuleById('src/foo');
-      // mod?.importedModules;
-    },
-    watchChange(id) {
-      if (id.endsWith('.po')) {
-        // TODO: rebuild translations
-      }
-
-      console.log('WATCH', id);
     },
   };
 }

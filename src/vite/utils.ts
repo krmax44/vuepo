@@ -27,3 +27,7 @@ export async function hashString(data: string): Promise<string> {
 
   return [...hashArray].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+export function removeQueryString(s: string) {
+  return s.split('?', 1)[0]!;
+}

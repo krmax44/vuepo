@@ -21,8 +21,7 @@
         ],
         "types": [
             "node",
-            "vite/client",
-            "vuepo/client"
+            "vite/client"
         ],
         "outDir": "./dist",
         "rootDir": "./src"

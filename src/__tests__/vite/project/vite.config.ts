@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import gettextPlugin from '../../../../dist/vite/index.mjs';
+import gettextPlugin from 'vuepo/vite';
 
 export default defineConfig({
   input: {

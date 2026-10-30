@@ -1,4 +1,6 @@
+// @ts-expect-error
 import { vuepo } from 'vuepo:client';
+// @ts-expect-error
 import { foo } from 'gtxt-nested-test-project/foo';
 
 console.log('client', vuepo);
