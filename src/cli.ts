@@ -15,17 +15,14 @@ const extract = defineCommand({
   options: defineOptions(
     extractionOptionsSchema.omit({ functions: true, formatOutputPath: true }),
   ),
-  action: async (options, args) => {
-    options;
-
+  action: async (options) => {
     const root = path.resolve(process.cwd(), options.root);
 
-    const files = glob(options.globPattern, {
+    const paths = await glob(options.globPattern, {
       cwd: root,
       exclude: options.exclude,
     });
 
-    const paths = await Array.fromAsync(files);
     const extractor = new MessageExtractor(paths, {
       ...options,
       root,

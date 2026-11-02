@@ -35,20 +35,14 @@ async function loggedSpawn(command: string, args: string[], cwd?: string) {
 }
 
 export class MessageExtractor {
-  public vueFiles: string[];
-  public jsTsFiles: string[];
   public locales: Set<string>;
   public options: ExtractionOptions;
 
   constructor(
-    public files: string[],
+    public files: Iterable<string> | AsyncIterable<string>,
     options: ExtractionOptionsInput,
   ) {
     this.options = extractionOptionsSchema.parse(options);
-    this.vueFiles = files.filter((f) => f.endsWith('.vue'));
-    this.jsTsFiles = files.filter(
-      (f) => f.endsWith('.js') || f.endsWith('.ts'),
-    );
 
     this.locales = new Set(this.options.locales);
     this.locales.delete(this.options.defaultLocale);
@@ -58,7 +52,7 @@ export class MessageExtractor {
     const cwd = path.join(tmp, 'src');
     const folders = new Set<string>();
 
-    for (const file of this.files) {
+    for await (const file of this.files) {
       const relative = path.relative(this.options.root, file);
       const rewritten = path.join(cwd, relative);
       const { dir } = path.parse(rewritten);
