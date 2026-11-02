@@ -9,7 +9,6 @@ import path from 'node:path';
 import { glob } from 'node:fs/promises';
 import { MessageExtractor } from './extract';
 import { version } from '../package.json';
-import { fileURLToPath } from 'node:url';
 
 const extract = defineCommand({
   description: 'Extract messages from source code',
@@ -41,7 +40,7 @@ export const config = defineConfig({
   commands: { extract },
 });
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   const result = processConfig(config, process.argv.slice(2));
   await result.command.action(result.options, result.args);
 }
