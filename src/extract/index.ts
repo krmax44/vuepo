@@ -20,14 +20,9 @@ import {
 import { serializeGettextCalls } from './serializer';
 
 async function loggedSpawn(command: string, args: string[], cwd?: string) {
-  const spawnedProcess = spawn(command, args, { cwd });
-
-  spawnedProcess.stdout.on('data', (d) => {
-    process.stdout.write(d);
-  });
-
-  spawnedProcess.stderr.on('data', (d) => {
-    process.stderr.write(d);
+  const spawnedProcess = spawn(command, args, {
+    cwd,
+    stdio: ['ignore', process.stdout, process.stderr],
   });
 
   const [code] = await once(spawnedProcess, 'close');

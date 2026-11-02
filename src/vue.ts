@@ -26,7 +26,7 @@ export function useGettext(_vuepo?: Vuepo) {
 
   if (!vuepo)
     throw new Error(
-      'No vuepo instance was registered or provided. Did you forget to add the plugin to your app?',
+      'No vuepo instance was registered or provided. Did you forget to register the plugin?',
     );
 
   const unregisters: Array<() => void> = [];
@@ -50,8 +50,11 @@ export function useGettext(_vuepo?: Vuepo) {
     unregisters.forEach((unregister) => unregister());
   });
 
+  const gettext = wrap('gettext');
+
   return {
-    gettext: wrap('gettext'),
+    gettext,
+    _: gettext,
     ngettext: wrap('ngettext'),
     pgettext: wrap('pgettext'),
     npgettext: wrap('npgettext'),
@@ -68,6 +71,11 @@ interface TranslateProps {
   n?: number;
 }
 
+/**
+ * Vue component for translation.
+ * @example <Translate>Hello!</Translate>
+ * @example <Translate message="Hello!" />
+ */
 export const Translate = defineComponent({
   setup(props: TranslateProps, { slots }) {
     const { auto, vuepo } = useGettext();
@@ -95,7 +103,7 @@ export const Translate = defineComponent({
       const isPlural = n !== undefined && vuepo.currentLocale.plural(n);
       const childNodes = isPlural ? slots.plural?.() : slots.default?.();
 
-      if (!childNodes) translation.value;
+      if (!childNodes) return translation.value;
 
       const parts = translation.value?.split(/{\d+}/gm) ?? [];
       const output = [];
