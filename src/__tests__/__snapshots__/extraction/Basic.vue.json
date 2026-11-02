@@ -33,4 +33,21 @@
     "line": 8,
     "method": "gettext",
   },
+  {
+    "args": [
+      "Foo",
+    ],
+    "file": "fixtures/vue/Basic.vue",
+    "line": 9,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "greeting",
+      "`Hello {0}!`",
+    ],
+    "file": "fixtures/vue/Basic.vue",
+    "line": 10,
+    "method": "pgettext",
+  },
 ]

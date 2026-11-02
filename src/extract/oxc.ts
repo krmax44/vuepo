@@ -1,9 +1,9 @@
 import type { GettextCall } from '../types';
 import { type GettextFunctions } from '../types';
 import { parseAndWalk } from 'oxc-walker';
-import type { TemplateElement } from '@oxc-project/types';
 import path from 'node:path';
 import { functionByIdentifierMap } from '../utils';
+import { gnomeFormatQuasis, rawFormatQuasis } from './utils';
 
 export function extractOxc(
   file: string,
@@ -30,16 +30,6 @@ export function extractOxc(
       else hi = mid - 1;
     }
     return hi + 1;
-  }
-
-  function gnomeFormatQuasis(quasis: TemplateElement[]) {
-    return `\`${quasis
-      .flatMap((s, i) => (s.tail ? s.value.raw : [s.value.raw, `{${i}}`]))
-      .join('')}\``;
-  }
-
-  function rawFormatQuasis(quasis: TemplateElement[]) {
-    return `\`${quasis.map((s) => s.value.raw).join('')}\``;
   }
 
   parseAndWalk(source, base, function (node, parent, ctx) {

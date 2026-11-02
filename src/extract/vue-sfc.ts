@@ -1,23 +1,23 @@
 import type {
+  Node,
   AttributeNode,
-  CallExpression,
   DirectiveNode,
   ElementNode,
-  Node,
   SimpleExpressionNode,
 } from '@vue/compiler-core';
+import type { CallExpression, TaggedTemplateExpression } from '@babel/types';
 import {
   NodeTypes,
   ExtractionWarning,
   type GettextFunctions,
   type GettextCall,
-  gettextFunctions,
   type GettextFunction,
 } from '../types';
 import { parse } from 'vue/compiler-sfc';
 import { walk } from './walk';
-import { serializeString } from '../utils';
+import { functionByIdentifierMap, serializeString } from '../utils';
 import { extractOxc } from './oxc';
+import { gnomeFormatQuasis, rawFormatQuasis } from './utils';
 
 export class VueTranslation {
   public messageId!: string;
@@ -144,6 +144,8 @@ export function extractVue(
   const parsed = parse(source);
   const program = parsed.descriptor.template?.ast;
 
+  const functionByIdentifier = functionByIdentifierMap(functions);
+
   if (!program) throw Error('Invalid parser result');
 
   const gettextCalls: GettextCall[] = [];
@@ -159,8 +161,13 @@ export function extractVue(
     gettextCalls.push(...extractOxc(file, withOffset, functions));
   }
 
+  function getLine(path: Node[]): number {
+    const parent = path[path.length - 1]!;
+    return parent.loc.start.line;
+  }
+
   walk(
-    program as Node,
+    program as any,
     {},
     {
       [NodeTypes.ELEMENT](node: ElementNode, { next }) {
@@ -170,7 +177,63 @@ export function extractVue(
           next();
         }
       },
-      // TODO: handle gettext function calls in template text interpolation
+      CallExpression(node: CallExpression, { next, path }) {
+        if (
+          node.callee.type === 'Identifier' &&
+          functionByIdentifier.has(node.callee.name)
+        ) {
+          const fn = node.callee.name;
+          const args = [];
+
+          const line = getLine(path);
+
+          for (const arg of node.arguments) {
+            if (arg.type === 'StringLiteral' && arg.value) {
+              args.push(arg.value);
+            } else if (
+              arg.type === 'TemplateLiteral' &&
+              arg.expressions.length === 0
+            ) {
+              args.push(rawFormatQuasis(arg.quasis));
+            } else if (
+              arg.type === 'TaggedTemplateExpression' &&
+              arg.tag.type === 'Identifier' &&
+              arg.tag.name === 't'
+            ) {
+              args.push(gnomeFormatQuasis(arg.quasi.quasis));
+            } else {
+              console.warn(`[vuepo] bad call to ${fn} in ${file}:${line}`);
+              return;
+            }
+          }
+
+          gettextCalls.push({
+            file,
+            line,
+            method: functionByIdentifier.get(fn)!,
+            args,
+          });
+        } else {
+          next();
+        }
+      },
+      TaggedTemplateExpression(node: TaggedTemplateExpression, { next, path }) {
+        if (
+          node.tag.type === 'Identifier' &&
+          functionByIdentifier.has(node.tag.name)
+        ) {
+          const line = getLine(path);
+
+          gettextCalls.push({
+            file,
+            line,
+            method: functionByIdentifier.get(node.tag.name)!,
+            args: [gnomeFormatQuasis(node.quasi.quasis)],
+          });
+        } else {
+          next();
+        }
+      },
     },
   );
 

@@ -6,4 +6,6 @@ ngettext('Foo', 'Bar', 5);
 <template>
   <Translate message="Hello World!" />
   <Translate>Hello World! This is a test! </Translate>
+  {{ gettext('Foo') }}
+  <Greeting :msg="pgettext('greeting', t`Hello ${name}!`)" />
 </template>
