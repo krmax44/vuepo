@@ -36,7 +36,7 @@ msgstr ""
 #: src/__tests__/fixtures/js/basic.jsx:1
 #: src/__tests__/fixtures/js/template.js:1 src/__tests__/fixtures/ts/basic.ts:1
 #: src/__tests__/fixtures/ts/basic.tsx:2 src/__tests__/fixtures/vue/Basic.vue:7
-#: src/__tests__/fixtures/vue/BasicOptions.vue:11
+#: src/__tests__/fixtures/vue/BasicOptions.vue:14
 #: src/__tests__/fixtures/vue/Plurals.vue:8
 msgid "Hello World!"
 msgid_plural "Hello Worlds!"
@@ -74,20 +74,26 @@ msgid "in {0} bar"
 msgstr ""
 
 #: src/__tests__/fixtures/vue/Basic.vue:2
-#: src/__tests__/fixtures/vue/BasicOptions.vue:4
+#: src/__tests__/fixtures/vue/BasicOptions.vue:7
 msgid "Hello World from the script block!"
 msgstr ""
 
 #: src/__tests__/fixtures/vue/Basic.vue:3
-#: src/__tests__/fixtures/vue/BasicOptions.vue:5
+#: src/__tests__/fixtures/vue/Basic.vue:9
+#: src/__tests__/fixtures/vue/BasicOptions.vue:8
 msgid "Foo"
 msgid_plural "Bar"
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/__tests__/fixtures/vue/Basic.vue:8
-#: src/__tests__/fixtures/vue/BasicOptions.vue:12
+#: src/__tests__/fixtures/vue/BasicOptions.vue:15
 msgid "Hello World! This is a test!"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Basic.vue:10
+msgctxt "greeting"
+msgid "Hello {0}!"
 msgstr ""
 
 #: src/__tests__/fixtures/vue/Interpolation.vue:2

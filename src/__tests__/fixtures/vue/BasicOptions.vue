@@ -1,8 +1,11 @@
 <script>
+import { translateMixin } from 'vuepo/vue';
+
 export default {
+  mixins: [translateMixin],
   mounted() {
-    gettext('Hello World from the script block!');
-    ngettext('Foo', 'Bar', 5);
+    this.gettext('Hello World from the script block!');
+    this.ngettext('Foo', 'Bar', 5);
   },
 };
 </script>

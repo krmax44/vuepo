@@ -11,7 +11,6 @@
     "args": [
       "'Foo'",
       "'Bar'",
-      "5",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 3,
@@ -35,7 +34,7 @@
   },
   {
     "args": [
-      "Foo",
+      "'Foo'",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 9,
@@ -43,7 +42,7 @@
   },
   {
     "args": [
-      "greeting",
+      "'greeting'",
       "`Hello {0}!`",
     ],
     "file": "fixtures/vue/Basic.vue",

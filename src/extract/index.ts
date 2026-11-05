@@ -15,9 +15,9 @@ import {
   extractionOptionsSchema,
   type ExtractionOptions,
   type ExtractionOptionsInput,
-  type GettextCall,
-} from '../types';
+} from './types';
 import { serializeGettextCalls } from './serializer';
+import type { GettextCall } from '../types';
 
 async function loggedSpawn(command: string, args: string[], cwd?: string) {
   const spawnedProcess = spawn(command, args, {
@@ -180,7 +180,7 @@ export class MessageExtractor {
 
   async updateMessages(): Promise<void> {
     const { path: tmp, remove: removeTmpDir } = await mkdtempDisposable(
-      path.join(tmpdir(), 'vuexgettext-'),
+      path.join(tmpdir(), 'vuepo-'),
     );
 
     try {

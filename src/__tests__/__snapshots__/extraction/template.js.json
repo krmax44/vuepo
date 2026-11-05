@@ -19,7 +19,6 @@
     "args": [
       "`Foo {0}`",
       "`Bar {0}`",
-      "3",
     ],
     "file": "fixtures/js/template.js",
     "line": 3,

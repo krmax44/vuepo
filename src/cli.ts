@@ -4,7 +4,7 @@ import {
   defineOptions,
   processConfig,
 } from 'zodline';
-import { extractionOptionsSchema } from './types';
+import { extractionOptionsSchema } from './extract/types';
 import path from 'node:path';
 import { glob } from 'node:fs/promises';
 import { MessageExtractor } from './extract';

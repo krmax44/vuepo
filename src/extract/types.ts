@@ -1,0 +1,113 @@
+import z from 'zod';
+import { gettextFunctionsSchema } from '../types';
+import type { SourceLocation } from '@vue/compiler-core';
+
+export const extractionOptionsSchema = z.object({
+  functions: gettextFunctionsSchema
+    .default({
+      gettext: ['gettext', '_'],
+      ngettext: ['ngettext'],
+      pgettext: ['pgettext'],
+      npgettext: ['npgettext'],
+    })
+    .describe('Map gettext functions, i.e. gettext() → $gt()'),
+  defaultLocale: z
+    .string()
+    .describe('Locale used in your calls to gettext, e.g., en'),
+  locales: z.array(z.string()).describe('List of locales, e.g., en,ar,de'),
+  outputDir: z
+    .string()
+    .optional()
+    .default('./src/locale')
+    .describe('Path to save .po files to'),
+  formatOutputPath: z
+    .function({
+      input: [z.string()],
+      output: z.string(),
+    })
+    .optional()
+    .describe(
+      'Function that given a locale, returns the path where the .po file should be saved',
+    ),
+  fuzzy: z
+    .boolean()
+    .optional()
+    .default(true)
+    .describe('Fuzzy message matching'),
+  omitHeader: z
+    .boolean()
+    .optional()
+    .default(false)
+    .describe('Omit gettext header'),
+  noObsolete: z
+    .boolean()
+    .optional()
+    .default(false)
+    .describe('Remove obsolete messages'),
+  globPattern: z
+    .string()
+    .optional()
+    .default('**/*.{js,ts,vue,jsx,tsx}')
+    .describe('Files to scan for messages'),
+  exclude: z
+    .array(z.string())
+    .optional()
+    .default(['**/node_modules', '**/.git'])
+    .describe('Files to exclude when scanning'),
+  root: z
+    .string()
+    .optional()
+
+    .default(process.cwd())
+    .describe('Root directory (defaults to cwd)'),
+});
+
+export type ExtractionOptionsInput = z.input<typeof extractionOptionsSchema>;
+export type ExtractionOptions = z.infer<typeof extractionOptionsSchema>;
+
+export interface Warning {
+  message: string;
+  file: string;
+  line: number;
+}
+
+export class ExtractionWarning extends Error {
+  constructor(
+    public override message: string,
+    public loc: SourceLocation,
+  ) {
+    super(message);
+  }
+}
+
+// extracted from @vue/compiler-core
+// tsdown would inline the entire package when importing directly
+export enum NodeTypes {
+  ROOT = 0,
+  ELEMENT = 1,
+  TEXT = 2,
+  COMMENT = 3,
+  SIMPLE_EXPRESSION = 4,
+  INTERPOLATION = 5,
+  ATTRIBUTE = 6,
+  DIRECTIVE = 7,
+  COMPOUND_EXPRESSION = 8,
+  IF = 9,
+  IF_BRANCH = 10,
+  FOR = 11,
+  TEXT_CALL = 12,
+  VNODE_CALL = 13,
+  JS_CALL_EXPRESSION = 14,
+  JS_OBJECT_EXPRESSION = 15,
+  JS_PROPERTY = 16,
+  JS_ARRAY_EXPRESSION = 17,
+  JS_FUNCTION_EXPRESSION = 18,
+  JS_CONDITIONAL_EXPRESSION = 19,
+  JS_CACHE_EXPRESSION = 20,
+  JS_BLOCK_STATEMENT = 21,
+  JS_TEMPLATE_LITERAL = 22,
+  JS_IF_STATEMENT = 23,
+  JS_ASSIGNMENT_EXPRESSION = 24,
+  JS_SEQUENCE_EXPRESSION = 25,
+  JS_RETURN_STATEMENT = 26,
+}

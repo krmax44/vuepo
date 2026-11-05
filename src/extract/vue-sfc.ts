@@ -7,8 +7,6 @@ import type {
 } from '@vue/compiler-core';
 import type { CallExpression, TaggedTemplateExpression } from '@babel/types';
 import {
-  NodeTypes,
-  ExtractionWarning,
   type GettextFunctions,
   type GettextCall,
   type GettextFunction,
@@ -17,7 +15,14 @@ import { parse } from 'vue/compiler-sfc';
 import { walk } from './walk';
 import { functionByIdentifierMap, serializeString } from '../utils';
 import { extractOxc } from './oxc';
-import { gnomeFormatQuasis, rawFormatQuasis } from './utils';
+import {
+  argsExhausted,
+  gnomeFormatQuasis,
+  logError,
+  rawFormatQuasis,
+  validArgCount,
+} from './utils';
+import { ExtractionWarning, NodeTypes } from './types';
 
 export class VueTranslation {
   public messageId!: string;
@@ -183,13 +188,21 @@ export function extractVue(
           functionByIdentifier.has(node.callee.name)
         ) {
           const fn = node.callee.name;
-          const args = [];
-
+          const method = functionByIdentifier.get(node.callee.name)!;
           const line = getLine(path);
 
+          if (!validArgCount(method, node.arguments.length)) {
+            return logError(method, file, line);
+          }
+
+          const args = [];
+          let i = 0;
+
           for (const arg of node.arguments) {
+            if (argsExhausted(method, i)) break;
+
             if (arg.type === 'StringLiteral' && arg.value) {
-              args.push(arg.value);
+              args.push(arg.extra!.raw as string);
             } else if (
               arg.type === 'TemplateLiteral' &&
               arg.expressions.length === 0
@@ -202,9 +215,10 @@ export function extractVue(
             ) {
               args.push(gnomeFormatQuasis(arg.quasi.quasis));
             } else {
-              console.warn(`[vuepo] bad call to ${fn} in ${file}:${line}`);
-              return;
+              return logError(method, file, line);
             }
+
+            i++;
           }
 
           gettextCalls.push({

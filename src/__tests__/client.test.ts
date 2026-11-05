@@ -90,7 +90,7 @@ test('client', () => {
       t`Hello ${4} Worlds!`,
       0,
     ),
-  ).toBe('Hallo 3 Kontexte!');
+  ).toBe('Hallo 4 Kontexte!');
   expect(
     vuepo.npgettext(
       'with another context',

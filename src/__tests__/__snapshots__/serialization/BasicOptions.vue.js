@@ -1,8 +1,11 @@
 
 
 
+
+
+
 gettext('Hello World from the script block!')
-ngettext('Foo', 'Bar', 5)
+ngettext('Foo', 'Bar')
 
 
 
