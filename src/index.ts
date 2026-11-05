@@ -77,11 +77,12 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     return values.reduce((s: string, v, i) => s.replace(`{${i}}`, v), string);
   }
 
-  public getMessage(
-    messageId: Message,
-    pluralId?: Message,
-    context?: string,
-  ): ResolvedPoTranslation {
+  public getMessage({
+    messageId,
+    pluralId,
+    context,
+    n,
+  }: TranslationRequest): string {
     const resolve = (m: Message): string =>
       typeof m === 'object' ? m.string : m;
 
@@ -97,15 +98,14 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     let translation: PoTranslation | ResolvedPoTranslation | undefined =
       this.messageMap?.get(hash);
 
-    if (!translation) {
+    const messageIndex = n === undefined ? 0 : +this.currentLocale.plural(n);
+    const isPlural = n !== 0;
+
+    let message = translation?.messages[messageIndex];
+
+    if (message === undefined) {
       // fallback to base language
-      translation = {
-        messages: resolvedPlural
-          ? [resolvedMessage, resolvedPlural]
-          : [resolvedMessage],
-        context,
-        fallback: true,
-      };
+      message = isPlural && resolvedPlural ? resolvedPlural : resolvedMessage;
 
       if (this.currentLocale?.name !== this.baseLocale) {
         console.error(
@@ -115,68 +115,47 @@ export class Vuepo extends Omnibus<EventDefinitions> {
       }
     }
 
-    const messages =
-      typeof messageId === 'object'
-        ? translation.messages.map((p) => this.interpolate(p, messageId.values))
-        : translation.messages;
+    const sourceString = isPlural ? messageId : pluralId;
 
-    return { messages, context };
+    if (typeof sourceString === 'object') {
+      return this.interpolate(message, sourceString.values);
+    }
+
+    return message;
   }
 
   public gettext(
-    message: Message | TemplateStringsArray,
+    messageId: Message | TemplateStringsArray,
     ...values: any[]
   ): string | undefined {
-    if (Array.isArray(message)) {
-      return this.getMessage(t(message as TemplateStringsArray, ...values))
-        ?.messages[0];
+    if (Array.isArray(messageId)) {
+      return this.getMessage({
+        messageId: t(messageId as TemplateStringsArray, ...values),
+      });
     } else {
-      return this.getMessage(message as Message)?.messages[0];
+      return this.getMessage({ messageId: messageId as Message });
     }
   }
 
-  public pgettext(context: string, message: Message): string | undefined {
-    return this.getMessage(message, undefined, context)?.messages[0];
+  public pgettext(context: string, messageId: Message): string | undefined {
+    return this.getMessage({ context, messageId });
   }
 
   public ngettext<T extends Message>(
-    message: T,
-    plural: T,
-    number: number,
+    messageId: T,
+    pluralId: T,
+    n: number,
   ): string | undefined {
-    return this._npgettext(undefined, message, plural, number);
+    return this.getMessage({ messageId, pluralId, n });
   }
 
   public npgettext<T extends Message>(
     context: string,
-    message: T,
-    plural: T,
-    number: number,
+    messageId: T,
+    pluralId: T,
+    n: number,
   ): string | undefined {
-    return this._npgettext(context, message, plural, number);
-  }
-
-  private _npgettext<T extends Message>(
-    context: string | undefined,
-    message: T,
-    plural: T,
-    number: number,
-  ): string | undefined {
-    const translation = this.getMessage(message, plural, context);
-    const n = +this.currentLocale.plural(number);
-    return translation.messages[n];
-  }
-
-  public auto({ messageId, pluralId, context, n }: TranslationRequest) {
-    if (pluralId !== undefined && context !== undefined && n !== undefined) {
-      return this.npgettext(context, messageId, pluralId, n);
-    } else if (pluralId !== undefined && n !== undefined) {
-      return this.ngettext(messageId, pluralId, n);
-    } else if (context !== undefined) {
-      return this.pgettext(context, messageId);
-    }
-
-    return this.gettext(messageId);
+    return this.getMessage({ messageId, pluralId, context, n });
   }
 }
 

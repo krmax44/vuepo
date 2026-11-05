@@ -4,22 +4,31 @@ import {
   inject,
   defineComponent,
   Text,
-  type Ref,
   type InjectionKey,
   type Plugin,
   type SlotsType,
   type Slot,
+  type ComponentOptionsMixin,
 } from 'vue';
-import type { GettextFunction } from './types';
+import { gettextFunctions, type GettextFunction } from './types';
 import type { Vuepo } from '.';
 
 const injectionKey = Symbol('vuepo-vue') as InjectionKey<Vuepo>;
 
 export function createGettext(vuepo: Vuepo): Plugin {
-  return (app) => app.provide(injectionKey, vuepo);
+  return (app) => {
+    app.provide('vuepo', vuepo);
+    app.provide(injectionKey, vuepo);
+  };
 }
 
-type VuepoFunctions = GettextFunction | 'auto';
+type VuepoFunctions = GettextFunction | 'getMessage';
+
+function translationRef() {
+  const r = ref<ReturnType<Vuepo['gettext']>>();
+  r.toString = () => r.value?.toString() ?? '';
+  return r;
+}
 
 export function useGettext(_vuepo?: Vuepo) {
   const vuepo = inject(injectionKey) ?? _vuepo;
@@ -32,8 +41,8 @@ export function useGettext(_vuepo?: Vuepo) {
   const unregisters: Array<() => void> = [];
 
   const wrap = <F extends VuepoFunctions>(fn: F) => {
-    return (...args: Parameters<Vuepo[F]>): Ref<ReturnType<Vuepo[F]>> => {
-      const message = ref();
+    return (...args: Parameters<Vuepo[F]>) => {
+      const message = translationRef();
       const listener = () => {
         // @ts-expect-error for some reason, args is not a tuple type
         message.value = vuepo[fn](...args);
@@ -58,7 +67,7 @@ export function useGettext(_vuepo?: Vuepo) {
     ngettext: wrap('ngettext'),
     pgettext: wrap('pgettext'),
     npgettext: wrap('npgettext'),
-    auto: wrap('auto'),
+    getMessage: wrap('getMessage'),
     setLocale: vuepo.setLocale.bind(vuepo),
     vuepo,
   };
@@ -78,7 +87,7 @@ interface TranslateProps {
  */
 export const Translate = defineComponent({
   setup(props: TranslateProps, { slots }) {
-    const { auto, vuepo } = useGettext();
+    const { getMessage, vuepo } = useGettext();
 
     const messageId = props.message ?? getSlotText(slots.default);
 
@@ -90,7 +99,7 @@ export const Translate = defineComponent({
     const pluralId = props.plural ?? getSlotText(slots.plural);
     const { n, context } = props;
 
-    const translation = auto({
+    const translation = getMessage({
       messageId,
       pluralId,
       context,
@@ -143,3 +152,31 @@ function getSlotText(slot?: Slot) {
 
   return texts.join(' ');
 }
+
+export const translateMixin: ComponentOptionsMixin = {
+  inject: ['vuepo'],
+  data() {
+    return {
+      vuepoUnregisters: [],
+    };
+  },
+  methods: Object.fromEntries(
+    gettextFunctions.map((fn) => [
+      fn,
+      function (this: any, ...args: any) {
+        const message = translationRef();
+        const listener = () => {
+          message.value = this.vuepo[fn](...args);
+        };
+        const unregister = this.vuepo.on('locale-changed', listener);
+        this.vuepoUnregisters.push(unregister);
+
+        listener();
+        return message;
+      },
+    ]),
+  ),
+  unmounted() {
+    this.vuepoUnregisters.forEach((unregister: any) => unregister());
+  },
+};
