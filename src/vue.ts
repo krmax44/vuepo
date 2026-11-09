@@ -26,7 +26,7 @@ type VuepoFunctions = GettextFunction | 'getMessage';
 
 function translationRef() {
   const r = ref<ReturnType<Vuepo['gettext']>>();
-  r.toString = () => r.value?.toString() ?? '';
+  r.toString = () => String(r.value);
   return r;
 }
 

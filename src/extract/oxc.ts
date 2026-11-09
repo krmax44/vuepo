@@ -2,13 +2,10 @@ import type { GettextCall } from '../types';
 import { type GettextFunctions } from '../types';
 import { parseAndWalk } from 'oxc-walker';
 import path from 'node:path';
-import { functionByIdentifierMap } from '../utils';
 import {
-  argsExhausted,
+  functionByIdentifierMap,
   gnomeFormatQuasis,
-  logError,
-  rawFormatQuasis,
-  validArgCount,
+  parseCallExpression,
 } from './utils';
 
 export function extractOxc(
@@ -40,75 +37,30 @@ export function extractOxc(
 
   parseAndWalk(source, base, function (node, _parent, _ctx) {
     if (node.type === 'CallExpression') {
-      let method;
-
-      if (node.callee.type === 'Identifier') {
-        method = functionByIdentifier.get(node.callee.name);
-      } else if (
-        node.callee.type === 'MemberExpression' &&
-        node.callee.property.type === 'Identifier'
-      ) {
-        method = functionByIdentifier.get(node.callee.property.name);
-      }
-
-      if (!method) return;
-
       const line = getLine(node.start);
 
-      if (!validArgCount(method, node.arguments.length)) {
-        console.log(node);
-        return logError(method, file, line);
-      }
-
-      const args = [];
-      let i = 0;
-
-      for (const arg of node.arguments) {
-        if (argsExhausted(method, i)) break;
-
-        if (arg.type === 'Literal' && arg.raw) {
-          args.push(arg.raw);
-        } else if (
-          arg.type === 'TemplateLiteral' &&
-          arg.expressions.length === 0
-        ) {
-          args.push(rawFormatQuasis(arg.quasis));
-        } else if (
-          arg.type === 'TaggedTemplateExpression' &&
-          arg.tag.type === 'Identifier' &&
-          arg.tag.name === 't'
-        ) {
-          args.push(gnomeFormatQuasis(arg.quasi.quasis));
-        } else {
-          return logError(method, file, line);
-        }
-
-        i++;
-      }
-
-      gettextCalls.push({
+      const result = parseCallExpression(
+        node,
+        functionByIdentifier,
         file,
         line,
-        method,
-        args,
-      });
+      );
+      if (result) gettextCalls.push(result);
     }
 
     if (
       node.type === 'TaggedTemplateExpression' &&
-      node.tag.type === 'Identifier'
+      node.tag.type === 'Identifier' &&
+      functionByIdentifier.get(node.tag.name) === 'gettext'
     ) {
-      const method = functionByIdentifier.get(node.tag.name);
       const line = getLine(node.start);
 
-      if (method === 'gettext') {
-        gettextCalls.push({
-          file,
-          line,
-          method,
-          args: [gnomeFormatQuasis(node.quasi.quasis)],
-        });
-      }
+      gettextCalls.push({
+        file,
+        line,
+        method: 'gettext',
+        args: [gnomeFormatQuasis(node.quasi.quasis)],
+      });
     }
   });
 

@@ -57,7 +57,6 @@ export const extractionOptionsSchema = z.object({
   root: z
     .string()
     .optional()
-
     .default(process.cwd())
     .describe('Root directory (defaults to cwd)'),
 });

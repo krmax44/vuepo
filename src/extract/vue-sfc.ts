@@ -13,19 +13,17 @@ import {
 } from '../types';
 import { parse } from 'vue/compiler-sfc';
 import { walk } from './walk';
-import { functionByIdentifierMap, serializeString } from '../utils';
 import { extractOxc } from './oxc';
 import {
-  argsExhausted,
+  functionByIdentifierMap,
+  serializeString,
   gnomeFormatQuasis,
-  logError,
-  rawFormatQuasis,
-  validArgCount,
+  parseCallExpression,
 } from './utils';
 import { ExtractionWarning, NodeTypes } from './types';
 
-export class VueTranslation {
-  public messageId!: string;
+export class VueComponentTranslation {
+  public messageId: string;
   public pluralId?: string;
   public context?: string;
 
@@ -176,72 +174,38 @@ export function extractVue(
     {},
     {
       [NodeTypes.ELEMENT](node: ElementNode, { next }) {
-        if (node.tag == 'Translate') {
-          gettextCalls.push(new VueTranslation(file, node).gettextCall());
+        if (node.tag === 'Translate') {
+          gettextCalls.push(
+            new VueComponentTranslation(file, node).gettextCall(),
+          );
         } else {
           next();
         }
       },
       CallExpression(node: CallExpression, { next, path }) {
-        if (
-          node.callee.type === 'Identifier' &&
-          functionByIdentifier.has(node.callee.name)
-        ) {
-          const fn = node.callee.name;
-          const method = functionByIdentifier.get(node.callee.name)!;
-          const line = getLine(path);
+        const line = getLine(path);
 
-          if (!validArgCount(method, node.arguments.length)) {
-            return logError(method, file, line);
-          }
+        const result = parseCallExpression(
+          node,
+          functionByIdentifier,
+          file,
+          line,
+        );
 
-          const args = [];
-          let i = 0;
-
-          for (const arg of node.arguments) {
-            if (argsExhausted(method, i)) break;
-
-            if (arg.type === 'StringLiteral' && arg.value) {
-              args.push(arg.extra!.raw as string);
-            } else if (
-              arg.type === 'TemplateLiteral' &&
-              arg.expressions.length === 0
-            ) {
-              args.push(rawFormatQuasis(arg.quasis));
-            } else if (
-              arg.type === 'TaggedTemplateExpression' &&
-              arg.tag.type === 'Identifier' &&
-              arg.tag.name === 't'
-            ) {
-              args.push(gnomeFormatQuasis(arg.quasi.quasis));
-            } else {
-              return logError(method, file, line);
-            }
-
-            i++;
-          }
-
-          gettextCalls.push({
-            file,
-            line,
-            method: functionByIdentifier.get(fn)!,
-            args,
-          });
-        } else {
-          next();
-        }
+        if (result) gettextCalls.push(result);
+        else next();
       },
       TaggedTemplateExpression(node: TaggedTemplateExpression, { next, path }) {
         if (
           node.tag.type === 'Identifier' &&
-          functionByIdentifier.has(node.tag.name)
+          functionByIdentifier.get(node.tag.name) === 'gettext'
         ) {
           const line = getLine(path);
 
           gettextCalls.push({
             file,
             line,
-            method: functionByIdentifier.get(node.tag.name)!,
+            method: 'gettext',
             args: [gnomeFormatQuasis(node.quasi.quasis)],
           });
         } else {
