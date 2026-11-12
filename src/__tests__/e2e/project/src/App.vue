@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { Translate, useGettext } from 'vuepo/vue';
+import { Translate, useVuepo } from 'vuepo/vue';
 
-const { gettext, setLocale } = useGettext();
+const { gettext, setLocale } = useVuepo();
 
 const name = ref('Max');
 </script>

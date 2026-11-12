@@ -1,10 +1,9 @@
 import { createApp } from 'vue';
 import App from './App.vue';
 import { vuepo } from 'vuepo/vite-client';
-import { createGettext } from 'vuepo/vue';
+import { createVuepo } from 'vuepo/vue';
 
-const gettext = createGettext(vuepo);
+const gettext = createVuepo(vuepo);
 
 createApp(App).use(gettext).mount('#app');
 
-const removed = true;

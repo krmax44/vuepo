@@ -15,7 +15,7 @@ import type { Vuepo } from '.';
 
 const injectionKey = Symbol('vuepo-vue') as InjectionKey<Vuepo>;
 
-export function createGettext(vuepo: Vuepo): Plugin {
+export function createVuepo(vuepo: Vuepo): Plugin {
   return (app) => {
     app.provide('vuepo', vuepo);
     app.provide(injectionKey, vuepo);
@@ -30,7 +30,7 @@ function translationRef() {
   return r;
 }
 
-export function useGettext(_vuepo?: Vuepo) {
+export function useVuepo(_vuepo?: Vuepo) {
   const vuepo = inject(injectionKey) ?? _vuepo;
 
   if (!vuepo)
@@ -87,7 +87,7 @@ interface TranslateProps {
  */
 export const Translate = defineComponent({
   setup(props: TranslateProps, { slots }) {
-    const { getMessage, vuepo } = useGettext();
+    const { getMessage, vuepo } = useVuepo();
 
     const messageId = props.message ?? getSlotText(slots.default);
 
