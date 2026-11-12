@@ -207,4 +207,8 @@ export class VuepoVite {
 
     return translations;
   }
+
+  public clearCache() {
+    [this.mainPackage, ...this.packagesByModule.values()].forEach((p) => p.clearCache());
+  }
 }

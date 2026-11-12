@@ -15,7 +15,7 @@ interface EventDefinitions {
 }
 
 export class Vuepo extends Omnibus<EventDefinitions> {
-  public messages: Record<string, PoTranslation[]>;
+  public messages!: Record<string, PoTranslation[]>;
   public currentLocale: Locale;
   private messageMap?: Map<string, PoTranslation>;
 
@@ -25,8 +25,12 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     currentLocale: string,
   ) {
     super();
-    this.messages = Object.fromEntries(locales.map((l) => [l.name, []]));
+    this.clearMessages();
     this.currentLocale = this.getLocale(currentLocale);
+  }
+
+  public clearMessages() {
+    this.messages = Object.fromEntries(this.locales.map((l) => [l.name, []]));
   }
 
   public addMessages(localeCode: string, messages: PoTranslation[]) {

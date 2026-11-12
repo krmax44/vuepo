@@ -1,4 +1,5 @@
 import { Vuepo } from '.';
+import type { PoTranslation } from './types';
 
 class VuepoVite extends Vuepo {
   public registeredModules = new Set<string>();
@@ -29,17 +30,21 @@ window[VUEPO_VITE] ??= new VuepoVite(
 
 export const vuepo = window[VUEPO_VITE];
 
+async function fetchDev(locale: string): Promise<PoTranslation[]> {
+  const response = await fetch(`${import.meta.env.BASE_URL}@translations/?locale=${locale}`);
+
+  if (response.status !== 200) {
+    throw new Error(`Could not load locale ${locale}. Does it exist?`);
+  }
+
+  return await response.json();
+}
+
 vuepo.on('pre-locale-change', async (locale) => {
   if (locale.name === vuepo.baseLocale) return;
 
   if (import.meta.env.MODE === 'development') {
-    const response = await fetch(`${import.meta.env.BASE_URL}@translations/?locale=${locale.name}`);
-
-    if (response.status !== 200) {
-      throw new Error(`Could not load locale ${locale.name}. Does it exist?`);
-    }
-
-    const messages = await response.json();
+    const messages = await fetchDev(locale.name);
     vuepo.addMessages(locale.name, messages);
   } else {
     const loadedModules = vuepo.loadedModules[locale.name] ?? new Set<string>();
@@ -58,5 +63,17 @@ vuepo.on('pre-locale-change', async (locale) => {
     }
 
     vuepo.loadedModules[locale.name] = loadedModules.union(vuepo.registeredModules);
+  }
+});
+
+import.meta.hot?.on('vuepo-locale-updated', async (data) => {
+  const localeName = data?.locale;
+  const locale = vuepo.locales.find((l) => l.name === localeName);
+
+  if (localeName === vuepo.currentLocale.name && locale) {
+    const messages = await fetchDev(localeName);
+    vuepo.clearMessages();
+    vuepo.addMessages(localeName, messages);
+    await vuepo.trigger('locale-changed', locale);
   }
 });

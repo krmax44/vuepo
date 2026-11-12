@@ -46,9 +46,22 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
     async configResolved(_config) {
       config = _config;
     },
-    watchChange(_id) {
-      // TODO: clear module cache when po file changes
+    watchChange(id) {
+      if (id.endsWith('.po')) {
+        handler.clearCache();
+
+        const parts = path.normalize(id).split(path.sep);
+        const locale = parts[parts.length - 3];
+
+        if (locale)
+          server.hot.send({
+            type: 'custom',
+            event: 'vuepo-locale-updated',
+            data: { locale },
+          });
+      }
     },
+    // @ts-expect-error somehow there are two incompatible types of RolldownMagicString
     renderChunk(code, chunk, _outputOptions, meta) {
       const { program } = parseSync(chunk.fileName, code);
       const magicString = meta.magicString ?? new RolldownMagicString(code);
@@ -66,14 +79,13 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
         }
       }
 
-      if (!magicString.hasChanged()) return null;
+      if (!magicString.hasChanged()) return;
       if (meta.magicString) return magicString;
 
       return {
         code: magicString.toString(),
         map: magicString
           .generateMap({
-            hires: true,
             source: chunk.fileName,
           })
           .toString(),

@@ -70,4 +70,8 @@ export class VuepoPackage {
         return translation;
       });
   }
+
+  public clearCache() {
+    this.seenModules.clear();
+  }
 }
