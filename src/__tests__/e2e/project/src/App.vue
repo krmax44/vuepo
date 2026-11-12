@@ -5,8 +5,6 @@ import { Translate, useGettext } from 'vuepo/vue';
 const { gettext, setLocale } = useGettext();
 
 const name = ref('Max');
-
-console.log(import.meta.url)
 </script>
 
 <template>

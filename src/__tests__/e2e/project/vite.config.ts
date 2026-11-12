@@ -2,8 +2,6 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import gettextPlugin from 'vuepo/vite';
 
-console.log(import.meta.resolve('vuepo/vite-client'));
-
 export default defineConfig({
   input: {
     vue: './vue.html',
