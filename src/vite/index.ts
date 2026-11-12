@@ -12,21 +12,12 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
   return {
     name: 'vite-gettext',
     enforce: 'post',
+
     buildStart() {
+      // @ts-expect-error vite and rolldown PluginContext type confusion
       handler = new VuepoVite(options, config, server, this);
     },
-    // moduleParsed(module) {
-    //   try {
-    //     const match = module.importedIds.find(
-    //       (m) => m.includes('dist/vite-client') || m.includes('dist/vue.mjs'),
-    //     );
-    //     debugger;
-    //     if (match) {
-    //       console.log('found vuepo', match);
-    //       debugger;
-    //     }
-    //   } catch {}
-    // },
+
     configureServer(_server) {
       server = _server;
 
@@ -43,9 +34,11 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
         } else next();
       });
     },
+
     async configResolved(_config) {
       config = _config;
     },
+
     watchChange(id) {
       if (id.endsWith('.po')) {
         handler.clearCache();
@@ -61,6 +54,7 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
           });
       }
     },
+
     // @ts-expect-error somehow there are two incompatible types of RolldownMagicString
     renderChunk(code, chunk, _outputOptions, meta) {
       const { program } = parseSync(chunk.fileName, code);
@@ -91,6 +85,7 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
           .toString(),
       };
     },
+
     async generateBundle(_outputOptions, bundle, _isWrite) {
       const chunks = Object.values(bundle).filter((i) => i.type === 'chunk');
       const emittedTranslations: Record<string, Record<string, string>> = {};
