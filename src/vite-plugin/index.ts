@@ -4,7 +4,7 @@ import { parseSync } from 'rolldown/utils';
 import { RolldownMagicString } from 'rolldown';
 import path from 'node:path';
 
-export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
+export default function vuepo(options: VuepoPluginOptions): Plugin {
   let config: ResolvedConfig;
   let server: ViteDevServer;
   let handler: VuepoVite;

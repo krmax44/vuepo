@@ -5,7 +5,7 @@ export default defineConfig({
     'src/index.ts',
     'src/extract/index.ts',
     'src/cli.ts',
-    'src/vite/index.ts',
+    'src/vite-plugin/index.ts',
     'src/vite-client.ts',
     'src/vue.ts',
     'src/types.ts',

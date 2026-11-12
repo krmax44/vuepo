@@ -14,8 +14,8 @@
     "./cli": "./dist/cli.mjs",
     "./extract": "./dist/extract/index.mjs",
     "./types": "./dist/types.mjs",
-    "./vite": "./dist/vite/index.mjs",
     "./vite-client": "./dist/vite-client.mjs",
+    "./vite-plugin": "./dist/vite-plugin/index.mjs",
     "./vue": "./dist/vue.mjs",
     "./package.json": "./package.json"
   },

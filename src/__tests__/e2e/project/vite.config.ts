@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import gettextPlugin from 'vuepo/vite';
+import vuepo from 'vuepo/vite-plugin';
 
 export default defineConfig({
   input: {
@@ -23,7 +23,7 @@ export default defineConfig({
   },
   plugins: [
     vue(),
-    gettextPlugin({
+    vuepo({
       localeDir: './src/locale',
       locales: ['de', 'en', 'fr'],
       defaultLocale: 'en',
