@@ -32,7 +32,7 @@ export const extractionOptionsSchema = z.object({
   exclude: z
     .array(z.string())
     .optional()
-    .default(['**/node_modules', '**/.git'])
+    .default(['**/node_modules', '**/.git', 'dist', 'build'])
     .describe('Files to exclude when scanning'),
   root: z.string().optional().default(process.cwd()).describe('Root directory (defaults to cwd)'),
 });
