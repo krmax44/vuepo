@@ -11,7 +11,7 @@ import {
   type ComponentOptionsMixin,
 } from 'vue';
 import { gettextFunctions, type GettextFunction } from './types';
-import type { Vuepo } from '.';
+import { t, type Vuepo } from '.';
 
 const injectionKey = Symbol('vuepo-vue') as InjectionKey<Vuepo>;
 
@@ -70,6 +70,7 @@ export function useVuepo(_vuepo?: Vuepo) {
     getMessage: wrap('getMessage'),
     setLocale: vuepo.setLocale.bind(vuepo),
     vuepo,
+    t,
   };
 }
 
