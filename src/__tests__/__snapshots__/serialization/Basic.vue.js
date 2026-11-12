@@ -6,5 +6,6 @@ ngettext('Foo', 'Bar')
 
 gettext("Hello World!")
 gettext(`Hello World! This is a test!`)
-gettext('Foo')
+ngettext('Foo', 'Bar')
+gettext(`Hello {0}!`)
 pgettext('greeting', `Hello {0}!`)

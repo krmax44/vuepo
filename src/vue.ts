@@ -91,10 +91,7 @@ export const Translate = defineComponent({
 
     const messageId = props.message ?? getSlotText(slots.default);
 
-    if (!messageId)
-      throw new Error(
-        'A message ID must be provided via a prop or via a slot.',
-      );
+    if (!messageId) throw new Error('A message ID must be provided via a prop or via a slot.');
 
     const pluralId = props.plural ?? getSlotText(slots.plural);
     const { n, context } = props;
@@ -138,19 +135,19 @@ export const Translate = defineComponent({
 
 function getSlotText(slot?: Slot) {
   const vnodes = slot?.() ?? [];
-  const texts: string[] = [];
+  let text = '';
   let i = 0;
 
   for (const vnode of vnodes) {
     if (vnode.type === Text) {
       const content = vnode.children;
-      if (typeof content === 'string') texts.push(content.trim());
+      if (typeof content === 'string') text += content;
     } else {
-      texts.push(`{${i++}}`);
+      text += `{${i++}}`;
     }
   }
 
-  return texts.join(' ');
+  return text;
 }
 
 export const translateMixin: ComponentOptionsMixin = {

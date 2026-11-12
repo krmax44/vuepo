@@ -1,10 +1,4 @@
-import {
-  mkdtempDisposable,
-  mkdir,
-  readFile,
-  writeFile,
-  access,
-} from 'node:fs/promises';
+import { mkdtempDisposable, mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { extractVue } from './vue-sfc';
@@ -129,8 +123,7 @@ export class MessageExtractor {
       const poFile = path.resolve(
         this.options.root,
         this.options.outputDir,
-        this.options.formatOutputPath?.(locale) ??
-          path.join(locale, 'LC_MESSAGES', 'messages.po'),
+        this.options.formatOutputPath?.(locale) ?? path.join(locale, 'LC_MESSAGES', 'messages.po'),
       );
 
       try {
@@ -143,15 +136,7 @@ export class MessageExtractor {
       const potFile = this.potFile(tmp);
 
       if (poExists) {
-        const args = [
-          '--update',
-          '--previous',
-          '--backup=none',
-          '--lang',
-          locale,
-          poFile,
-          potFile,
-        ];
+        const args = ['--update', '--previous', '--backup=none', '--lang', locale, poFile, potFile];
 
         if (!this.options.fuzzy) {
           args.unshift('--no-fuzzy-matching');
@@ -167,18 +152,13 @@ export class MessageExtractor {
         await mkdir(dir, { recursive: true });
 
         // add language header
-        await loggedSpawn('msgcat', [
-          '--lang',
-          locale,
-          potFile,
-          '--output',
-          poFile,
-        ]);
+        await loggedSpawn('msgcat', ['--lang', locale, potFile, '--output', poFile]);
       }
     }
   }
 
   async updateMessages(): Promise<void> {
+    // oxlint-disable-next-line typescript/unbound-method
     const { path: tmp, remove: removeTmpDir } = await mkdtempDisposable(
       path.join(tmpdir(), 'vuepo-'),
     );

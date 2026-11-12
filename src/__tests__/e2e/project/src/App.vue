@@ -5,17 +5,14 @@ import { Translate, useGettext } from 'vuepo/vue';
 const { gettext, setLocale } = useGettext();
 
 const name = ref('Max');
+
+console.log(import.meta.url)
 </script>
 
 <template>
   <p>
     <Translate>
-      Hello
-
-      <em>{{ true }}</em>
-
-      <template #plural> Hello Worlds </template>
-
+      Hello<em>{{ true }}</em>
       World!
     </Translate>
   </p>

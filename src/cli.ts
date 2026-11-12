@@ -1,9 +1,4 @@
-import {
-  defineCommand,
-  defineConfig,
-  defineOptions,
-  processConfig,
-} from 'zodline';
+import { defineCommand, defineConfig, defineOptions, processConfig } from 'zodline';
 import { extractionOptionsSchema } from './extract/types';
 import path from 'node:path';
 import { glob } from 'node:fs/promises';
@@ -12,13 +7,11 @@ import { version } from '../package.json';
 
 const extract = defineCommand({
   description: 'Extract messages from source code',
-  options: defineOptions(
-    extractionOptionsSchema.omit({ functions: true, formatOutputPath: true }),
-  ),
+  options: defineOptions(extractionOptionsSchema.omit({ functions: true, formatOutputPath: true })),
   action: async (options) => {
     const root = path.resolve(process.cwd(), options.root);
 
-    const paths = await glob(options.globPattern, {
+    const paths = glob(options.globPattern, {
       cwd: root,
       exclude: options.exclude,
     });

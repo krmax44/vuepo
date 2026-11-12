@@ -1,33 +1,24 @@
 import path from 'node:path';
-import { build, preview, type InlineConfig, type PreviewServer } from 'vite';
+import { createServer, type ViteDevServer } from 'vite';
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import type { AddressInfo } from 'node:net';
-import { mkdtempDisposable, type DisposableTempDir } from 'node:fs/promises';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-let server: PreviewServer;
-let tmp: DisposableTempDir;
+let server: ViteDevServer;
 
 test.beforeAll(async () => {
-  tmp = await mkdtempDisposable('vite-prod-test-');
-
-  const config: InlineConfig = {
+  server = await createServer({
     root: path.join(__dirname, 'project'),
-    build: { outDir: tmp.path },
     configLoader: 'native',
-  };
+  });
 
-  await build(config);
-
-  server = await preview(config);
+  await server.listen();
 });
 
 test.afterAll(async () => {
   await server.close();
-  await tmp.remove();
 });
 
 test('vue', async ({ page }) => {
@@ -48,6 +39,7 @@ test('js', async ({ page }) => {
   const { port } = server.httpServer!.address() as AddressInfo;
   await page.goto(`http://localhost:${port}/js.html`);
 
+  await page.pause();
   await expect(page.locator('#app')).toContainText('Hallo von da unten!');
   await page.getByRole('button', { name: 'en' }).click();
   await expect(page.locator('#app')).toContainText('Hello from down there!');

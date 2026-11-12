@@ -77,9 +77,7 @@ export function walk<T extends BaseNode, U = Record<string, any> | null>(
               }
 
               if (mutated) {
-                mutations[key] = child_node.map(
-                  (n: any, i: number) => array_mutations[i] ?? n,
-                );
+                mutations[key] = child_node.map((n: any, i: number) => array_mutations[i] ?? n);
               }
             } else {
               const res = visit(child_node as T, path, next_state);
@@ -95,9 +93,6 @@ export function walk<T extends BaseNode, U = Record<string, any> | null>(
           return apply_mutations(node, mutations);
         }
       },
-      stop: () => {
-        stopped = true;
-      },
       visit: (next_node: T, next_state: U = state): T => {
         path.push(node);
         const res = visit(next_node, path, next_state) ?? next_node;
@@ -106,8 +101,7 @@ export function walk<T extends BaseNode, U = Record<string, any> | null>(
       },
     } as unknown as Context<T, U>;
 
-    let visitor = (visitors[node.type as T['type']] ??
-      default_visitor) as Visitor<T, U, T>;
+    let visitor = (visitors[node.type as T['type']] ?? default_visitor) as Visitor<T, U, T>;
 
     if (universal) {
       let inner_result: T | void;

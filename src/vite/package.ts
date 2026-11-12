@@ -6,7 +6,7 @@ import { removeLineNo } from './utils';
 export interface Dependency {
   root: string;
   localePath: string;
-  packageName: string | Symbol;
+  packageName: string | symbol;
 }
 
 export class VuepoPackage {
@@ -21,17 +21,10 @@ export class VuepoPackage {
     public dependency: Dependency,
     public locales: string[],
   ) {
-    this.parser = new VuepoParser(
-      locales,
-      dependency.localePath,
-      dependency.root,
-    );
+    this.parser = new VuepoParser(locales, dependency.localePath, dependency.root);
   }
 
-  public translationInModules(
-    translation: ReferencedPoTranslation,
-    modules: Set<string>,
-  ) {
+  public translationInModules(translation: ReferencedPoTranslation, modules: Set<string>) {
     const resolvedModules = new Set(modules);
 
     for (const module of modules) {
@@ -46,17 +39,12 @@ export class VuepoPackage {
 
     // normalize sources from the #: comment from the po files
     // and make them absolute paths
-    const sources = translation.sources.map((s) =>
-      path.resolve(root, removeLineNo(s)),
-    );
+    const sources = translation.sources.map((s) => path.resolve(root, removeLineNo(s)));
 
     return sources.some((s) => resolvedModules.has(s));
   }
 
-  public async getTranslations(
-    locale: string,
-    modules: Set<string>,
-  ): Promise<PoTranslation[]> {
+  public async getTranslations(locale: string, modules: Set<string>): Promise<PoTranslation[]> {
     if (modules.isSubsetOf(this.seenModules) && this.translations[locale]) {
       return this.translations[locale];
     }

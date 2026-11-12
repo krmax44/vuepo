@@ -92,6 +92,10 @@ msgid "Hello World! This is a test!"
 msgstr ""
 
 #: src/__tests__/fixtures/vue/Basic.vue:10
+msgid "Hello {0}!"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Basic.vue:11
 msgctxt "greeting"
 msgid "Hello {0}!"
 msgstr ""

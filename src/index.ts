@@ -36,21 +36,13 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     if (localeCode === this.currentLocale.name) this.updateMessageMap();
   }
 
-  public hashTranslation({
-    messageId,
-    pluralId,
-    context,
-    module,
-  }: CodeTranslation) {
-    return [messageId, pluralId, context, module]
-      .map((s) => s ?? '')
-      .join('\0');
+  public hashTranslation({ messageId, pluralId, context, module }: CodeTranslation) {
+    return [messageId, pluralId, context, module].map((s) => s ?? '').join('\0');
   }
 
   public getLocale(localeCode: string) {
     const locale = this.locales.find((l) => l.name === localeCode);
-    if (!locale)
-      throw new Error('The requested locale was not provided in `locales`.');
+    if (!locale) throw new Error('The requested locale was not provided in `locales`.');
 
     return locale;
   }
@@ -61,15 +53,12 @@ export class Vuepo extends Omnibus<EventDefinitions> {
 
     this.currentLocale = locale;
     this.updateMessageMap();
-    this.trigger('locale-changed', locale);
+    await this.trigger('locale-changed', locale);
   }
 
   public updateMessageMap() {
     this.messageMap = new Map(
-      this.messages[this.currentLocale.name]!.map((m) => [
-        this.hashTranslation(m),
-        m,
-      ]),
+      this.messages[this.currentLocale.name]!.map((m) => [this.hashTranslation(m), m]),
     );
   }
 
@@ -77,14 +66,8 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     return values.reduce((s: string, v, i) => s.replace(`{${i}}`, v), string);
   }
 
-  public getMessage({
-    messageId,
-    pluralId,
-    context,
-    n,
-  }: TranslationRequest): string {
-    const resolve = (m: Message): string =>
-      typeof m === 'object' ? m.string : m;
+  public getMessage({ messageId, pluralId, context, n, module }: TranslationRequest): string {
+    const resolve = (m: Message): string => (typeof m === 'object' ? m.string : m);
 
     const resolvedMessage = resolve(messageId);
     const resolvedPlural = pluralId ? resolve(pluralId) : undefined;
@@ -93,10 +76,10 @@ export class Vuepo extends Omnibus<EventDefinitions> {
       messageId: resolvedMessage,
       pluralId: resolvedPlural,
       context,
+      module,
     });
 
-    let translation: PoTranslation | ResolvedPoTranslation | undefined =
-      this.messageMap?.get(hash);
+    let translation: PoTranslation | ResolvedPoTranslation | undefined = this.messageMap?.get(hash);
 
     const messageIndex = n === undefined ? 0 : +this.currentLocale.plural(n);
     const isPlural = n !== 0;
@@ -108,10 +91,7 @@ export class Vuepo extends Omnibus<EventDefinitions> {
       message = isPlural && resolvedPlural ? resolvedPlural : resolvedMessage;
 
       if (this.currentLocale?.name !== this.baseLocale) {
-        console.error(
-          '[vuepo] Did not find translation for message',
-          resolvedMessage,
-        );
+        console.error('[vuepo] Did not find translation for message', resolvedMessage);
       }
     }
 
@@ -124,10 +104,7 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     return message;
   }
 
-  public gettext(
-    messageId: Message | TemplateStringsArray,
-    ...values: any[]
-  ): string | undefined {
+  public gettext(messageId: Message | TemplateStringsArray, ...values: any[]): string | undefined {
     if (Array.isArray(messageId)) {
       return this.getMessage({
         messageId: t(messageId as TemplateStringsArray, ...values),
@@ -141,11 +118,7 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     return this.getMessage({ context, messageId });
   }
 
-  public ngettext<T extends Message>(
-    messageId: T,
-    pluralId: T,
-    n: number,
-  ): string | undefined {
+  public ngettext<T extends Message>(messageId: T, pluralId: T, n: number): string | undefined {
     return this.getMessage({ messageId, pluralId, n });
   }
 
@@ -159,14 +132,9 @@ export class Vuepo extends Omnibus<EventDefinitions> {
   }
 }
 
-export function t(
-  strings: TemplateStringsArray,
-  ...values: any[]
-): TemplateMessage {
+export function t(strings: TemplateStringsArray, ...values: any[]): TemplateMessage {
   return {
-    string: strings
-      .flatMap((s, i) => (i < values.length ? [s, `{${i}}`] : s))
-      .join(''),
+    string: strings.flatMap((s, i) => (i < values.length ? [s, `{${i}}`] : s)).join(''),
     values,
   };
 }

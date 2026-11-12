@@ -2,11 +2,7 @@ import type { GettextCall } from '../types';
 import { type GettextFunctions } from '../types';
 import { parseAndWalk } from 'oxc-walker';
 import path from 'node:path';
-import {
-  functionByIdentifierMap,
-  gnomeFormatQuasis,
-  parseCallExpression,
-} from './utils';
+import { functionByIdentifierMap, gnomeFormatQuasis, parseCallExpression } from './utils';
 
 export function extractOxc(
   file: string,
@@ -39,15 +35,11 @@ export function extractOxc(
     if (node.type === 'CallExpression') {
       const line = getLine(node.start);
 
-      const result = parseCallExpression(
-        node,
-        functionByIdentifier,
-        file,
-        line,
-      );
+      const result = parseCallExpression(node, functionByIdentifier, file, line);
       if (result) gettextCalls.push(result);
     }
 
+    // TODO: handle member expression
     if (
       node.type === 'TaggedTemplateExpression' &&
       node.tag.type === 'Identifier' &&

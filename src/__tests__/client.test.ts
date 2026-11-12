@@ -70,47 +70,22 @@ test('client', () => {
   expect(vuepo.gettext('Hello World')).toBe('Hallo Welt');
   expect(vuepo.gettext`Hello World`).toBe('Hallo Welt');
   expect(vuepo.gettext`Hello ${'user'}`).toBe('Hallo user');
-  expect(vuepo.ngettext('Hello World!', 'Hello Worlds!', 0)).toBe(
-    'Hallo Welten!',
-  );
-  expect(vuepo.ngettext('Hello World!', 'Hello Worlds!', 1)).toBe(
-    'Hallo Welt!',
-  );
-  expect(vuepo.ngettext('Hello World!', 'Hello Worlds!', 2)).toBe(
-    'Hallo Welten!',
-  );
-  expect(vuepo.ngettext('Hello World!', 'Hello Worlds!', 2)).toBe(
-    'Hallo Welten!',
-  );
+  expect(vuepo.ngettext('Hello World!', 'Hello Worlds!', 0)).toBe('Hallo Welten!');
+  expect(vuepo.ngettext('Hello World!', 'Hello Worlds!', 1)).toBe('Hallo Welt!');
+  expect(vuepo.ngettext('Hello World!', 'Hello Worlds!', 2)).toBe('Hallo Welten!');
+  expect(vuepo.ngettext('Hello World!', 'Hello Worlds!', 2)).toBe('Hallo Welten!');
   expect(vuepo.pgettext('with context', 'Hello World')).toBe('Hallo Kontext');
   expect(
-    vuepo.npgettext(
-      'with another context',
-      t`Hello ${3} World!`,
-      t`Hello ${4} Worlds!`,
-      0,
-    ),
+    vuepo.npgettext('with another context', t`Hello ${3} World!`, t`Hello ${4} Worlds!`, 0),
   ).toBe('Hallo 4 Kontexte!');
   expect(
-    vuepo.npgettext(
-      'with another context',
-      t`Hello ${3} World!`,
-      t`Hello ${4} Worlds!`,
-      1,
-    ),
+    vuepo.npgettext('with another context', t`Hello ${3} World!`, t`Hello ${4} Worlds!`, 1),
   ).toBe('Hallo 3 Kontext!');
   expect(
-    vuepo.npgettext(
-      'with another context',
-      t`Hello ${3} World!`,
-      t`Hello ${4} Worlds!`,
-      3,
-    ),
+    vuepo.npgettext('with another context', t`Hello ${3} World!`, t`Hello ${4} Worlds!`, 3),
   ).toBe('Hallo 3 Kontexte!'); // interpolation values can't differ between message and plural id, always uses message id values
 
-  const consoleMock = vi
-    .spyOn(console, 'error')
-    .mockImplementation(() => undefined);
+  const consoleMock = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
   expect(vuepo.gettext('Does not exist')).toBe('Does not exist');
   expect(vuepo.gettext('Hello Context')).toBe('Hello Context');

@@ -1,29 +1,17 @@
 import path from 'node:path';
 import { lstat, readFile } from 'node:fs/promises';
-import type { ModuleNode, ResolvedConfig, ViteDevServer } from 'vite';
-import type { PoTranslation, ReferencedPoTranslation } from '../types';
+import type { ModuleNode, OptimizedDepInfo, ResolvedConfig, ViteDevServer } from 'vite';
+import type { PoTranslation } from '../types';
 import type { ModuleInfo, PluginContext } from 'rolldown';
-import {
-  hashString,
-  isDependency,
-  removeLineNo,
-  removeQueryString,
-} from './utils';
-import { VuepoPackage, type Dependency } from './package';
+import { isDependency, removeQueryString } from './utils';
+import { VuepoPackage } from './package';
 
 export interface VuepoPluginOptions {
   locales: string[];
   defaultLocale: string;
   localeDir: string;
-  dependencies?: Array<
-    string | RegExp | { package: string | RegExp; localeDir?: string }
-  >;
+  dependencies?: Array<string | RegExp | { package: string | RegExp; localeDir?: string }>;
 }
-
-type PackagedTranslation = {
-  translation: ReferencedPoTranslation;
-  dependency?: Dependency;
-};
 
 const MAIN_PACKAGE = Symbol();
 
@@ -48,13 +36,12 @@ export class VuepoVite {
       },
       options.locales,
     );
+    // @ts-ignore
     this.dev = this.pluginCtx.environment.mode === 'dev';
   }
 
   public getModule(moduleId: string): ModuleNode | ModuleInfo {
-    return this.dev
-      ? this.getModuleDev(moduleId)
-      : this.getModuleProd(moduleId);
+    return this.dev ? this.getModuleDev(moduleId) : this.getModuleProd(moduleId);
   }
 
   public getModuleDev(moduleId: string): ModuleNode {
@@ -76,46 +63,6 @@ export class VuepoVite {
     return module;
   }
 
-  public *findParentModules(moduleId: string) {
-    if (this.dev) {
-      const module = this.getModuleDev(moduleId);
-      yield* this.findParentModulesDev(module);
-    } else {
-      const module = this.getModuleProd(moduleId);
-      yield* this.findParentModulesProd(module);
-    }
-  }
-
-  private *findParentModulesProd(
-    node: ModuleInfo,
-    found: Set<ModuleInfo> = new Set([node]),
-  ): Generator<ModuleInfo> {
-    for (const importerId of node.importers) {
-      const importer = this.pluginCtx.getModuleInfo(importerId);
-
-      if (importer && !found.has(importer)) {
-        found.add(importer);
-        yield* this.findParentModulesProd(importer, found);
-      }
-    }
-
-    yield node;
-  }
-
-  private *findParentModulesDev(
-    node: ModuleNode,
-    found: Set<ModuleNode> = new Set([node]),
-  ): Generator<ModuleNode> {
-    for (const importer of node.importers) {
-      if (!found.has(importer)) {
-        found.add(importer);
-        yield* this.findParentModulesDev(importer, found);
-      }
-    }
-
-    yield node;
-  }
-
   public *findImportedModules(moduleId: string) {
     if (this.dev) {
       const module = this.getModuleDev(moduleId);
@@ -128,16 +75,14 @@ export class VuepoVite {
 
   private *findImportedModulesProd(
     node: ModuleInfo,
-    found: Set<ModuleInfo> = new Set([node]),
+    foundIds: Set<string> = new Set([node.id]),
   ): Generator<ModuleInfo> {
-    if (node.id.startsWith('\0vuepo:')) return;
-
     for (const importedId of node.importedIds) {
       const imported = this.pluginCtx.getModuleInfo(importedId);
 
-      if (imported && !found.has(imported)) {
-        found.add(imported);
-        yield* this.findImportedModulesProd(imported, found);
+      if (imported && !foundIds.has(importedId)) {
+        foundIds.add(importedId);
+        yield* this.findImportedModulesProd(imported, foundIds);
       }
     }
 
@@ -148,8 +93,6 @@ export class VuepoVite {
     node: ModuleNode,
     found: Set<ModuleNode> = new Set([node]),
   ): Generator<ModuleNode> {
-    if (node.id?.startsWith('\0vuepo:')) return;
-
     for (const imported of node.importedModules) {
       if (!found.has(imported)) {
         found.add(imported);
@@ -160,58 +103,26 @@ export class VuepoVite {
     yield node;
   }
 
-  public async getModuleHash(module: ModuleInfo | ModuleNode): Promise<string> {
-    const data = this.dev ? module.id! : (module as ModuleInfo).code!;
-    const hash = await hashString(data);
-
-    this.moduleHashes.set(hash, module);
-
-    return hash;
-  }
-
-  public idsOfModules(modules: Iterable<ModuleInfo | ModuleNode>): Set<string> {
-    const files = new Set<string>();
-
-    for (const module of modules) {
-      if (module.id) files.add(removeQueryString(module.id));
-    }
-
-    return files;
-  }
-
-  public translationInModules(
-    { translation, dependency }: PackagedTranslation,
-    moduleFiles: Set<string>,
-  ) {
-    const root = dependency?.root ?? this.config.root;
-
-    const sources = translation.sources.map((s) =>
-      path.resolve(root, removeLineNo(s)),
-    );
-    return sources.some((s) => moduleFiles.has(path.resolve(root, s)));
-  }
-
   public async getModulePackage(moduleId: string) {
     // normalize dependency array
     const validDeps = this.options.dependencies?.map((d) =>
       typeof d === 'string' || d instanceof RegExp ? { package: d } : d,
     );
 
-    const dependency = validDeps?.find((d) =>
-      isDependency(moduleId, d.package),
-    );
+    const dependency = validDeps?.find((d) => isDependency(moduleId, d.package));
 
     if (!dependency) return;
 
     let modulePath = moduleId;
 
     // in dev mode, some deps may be optimized by vite and need to be resolved first
+    // @ts-expect-error
     const { environment } = this.pluginCtx;
 
     if (environment.mode === 'dev') {
       const normalizedModuleId = removeQueryString(moduleId);
       const depInfoList = environment.depsOptimizer?.metadata.depInfoList;
-      const match = depInfoList?.find((d) => d.file === normalizedModuleId);
+      const match = depInfoList?.find((d: OptimizedDepInfo) => d.file === normalizedModuleId);
 
       if (match && match.src) {
         modulePath = match.src;
@@ -242,9 +153,7 @@ export class VuepoVite {
       dir = parentDir;
     }
 
-    throw new Error(
-      `Could not find locale directory ("${localeDir}") of module "${moduleSrc}"`,
-    );
+    throw new Error(`Could not find locale directory ("${localeDir}") of module "${moduleSrc}"`);
   }
 
   public async getTranslations(
@@ -293,9 +202,7 @@ export class VuepoVite {
     const translations = [];
 
     for (const vuepoPackage of neededPackages) {
-      translations.push(
-        ...(await vuepoPackage.getTranslations(locale, moduleIds)),
-      );
+      translations.push(...(await vuepoPackage.getTranslations(locale, moduleIds)));
     }
 
     return translations;

@@ -11,17 +11,11 @@ export class VuepoParser {
   ) {}
 
   async parseLocale(locale: string): Promise<ReferencedPoTranslation[]> {
-    const file = path.resolve(
-      this.cwd,
-      this.localeDir,
-      locale,
-      'LC_MESSAGES',
-      'messages.po',
-    );
+    const file = path.resolve(this.cwd, this.localeDir, locale, 'LC_MESSAGES', 'messages.po');
     let data;
     try {
       data = await readFile(file, 'utf-8');
-    } catch (e) {
+    } catch {
       throw new Error(`Could not open po file for locale "${locale}"`);
     }
 
@@ -32,7 +26,7 @@ export class VuepoParser {
       for (const messageId in parsed.translations[context]) {
         const translation = parsed.translations[context][messageId];
         if (messageId && translation) {
-          if (!translation.comments?.reference) {
+          if (!translation.comments?.reference?.length) {
             console.warn(
               `Translation "${messageId}" is missing source code reference, skipping...`,
             );
@@ -49,14 +43,6 @@ export class VuepoParser {
       }
     }
 
-    return translations;
-  }
-
-  async parse(): Promise<Record<string, ReferencedPoTranslation[]>> {
-    const translations: Record<string, ReferencedPoTranslation[]> = {};
-    for (const locale of this.locales) {
-      translations[locale] = await this.parseLocale(locale);
-    }
     return translations;
   }
 }

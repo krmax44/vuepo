@@ -35,9 +35,18 @@
   {
     "args": [
       "'Foo'",
+      "'Bar'",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 9,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "`Hello {0}!`",
+    ],
+    "file": "fixtures/vue/Basic.vue",
+    "line": 10,
     "method": "gettext",
   },
   {
@@ -46,7 +55,7 @@
       "`Hello {0}!`",
     ],
     "file": "fixtures/vue/Basic.vue",
-    "line": 10,
+    "line": 11,
     "method": "pgettext",
   },
 ]

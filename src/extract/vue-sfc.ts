@@ -4,13 +4,10 @@ import type {
   DirectiveNode,
   ElementNode,
   SimpleExpressionNode,
+  RootNode,
 } from '@vue/compiler-core';
 import type { CallExpression, TaggedTemplateExpression } from '@babel/types';
-import {
-  type GettextFunctions,
-  type GettextCall,
-  type GettextFunction,
-} from '../types';
+import { type GettextFunctions, type GettextCall, type GettextFunction } from '../types';
 import { parse } from 'vue/compiler-sfc';
 import { walk } from './walk';
 import { extractOxc } from './oxc';
@@ -21,7 +18,6 @@ import {
   parseCallExpression,
 } from './utils';
 import { ExtractionWarning, NodeTypes } from './types';
-
 export class VueComponentTranslation {
   public messageId: string;
   public pluralId?: string;
@@ -45,9 +41,9 @@ export class VueComponentTranslation {
   }
 
   getPropMessage(node: ElementNode, keyword: string) {
-    const prop = node.props.find(
-      (p) => p.type == NodeTypes.ATTRIBUTE && p.name == keyword,
-    ) as AttributeNode | undefined;
+    const prop = node.props.find((p) => p.type == NodeTypes.ATTRIBUTE && p.name == keyword) as
+      | AttributeNode
+      | undefined;
 
     return prop?.value?.loc.source;
   }
@@ -82,26 +78,15 @@ export class VueComponentTranslation {
   }
 
   findPluralTemplate() {
-    const checkProp = (_prop: AttributeNode | DirectiveNode) => {
-      if (_prop.type == NodeTypes.DIRECTIVE) {
-        const prop = _prop as DirectiveNode;
+    const checkProp = (prop: AttributeNode | DirectiveNode) =>
+      prop.type === NodeTypes.DIRECTIVE &&
+      prop.name === 'slot' &&
+      (prop.arg as SimpleExpressionNode)?.content == 'plural';
 
-        return (
-          prop.name === 'slot' &&
-          (prop.arg as SimpleExpressionNode)?.content == 'plural'
-        );
-      }
-    };
-
-    return this.rootNode.children.find((child) => {
-      if (child.type === NodeTypes.ELEMENT) {
-        const el = child as ElementNode;
-
-        if (el.tag == 'template' && el.props.some(checkProp)) {
-          return true;
-        }
-      }
-    }) as ElementNode | undefined;
+    return this.rootNode.children.find(
+      (child) =>
+        child.type === NodeTypes.ELEMENT && child.tag === 'template' && child.props.some(checkProp),
+    ) as ElementNode | undefined;
   }
 
   getContext() {
@@ -139,6 +124,8 @@ export class VueComponentTranslation {
   }
 }
 
+type Nodes = RootNode | ElementNode | CallExpression | TaggedTemplateExpression | Node;
+
 export function extractVue(
   file: string,
   source: string,
@@ -153,10 +140,9 @@ export function extractVue(
 
   const gettextCalls: GettextCall[] = [];
 
-  const scripts = [
-    parsed.descriptor.script,
-    parsed.descriptor.scriptSetup,
-  ].filter((s) => s != null);
+  const scripts = [parsed.descriptor.script, parsed.descriptor.scriptSetup].filter(
+    (s) => s != null,
+  );
 
   for (const script of scripts) {
     const withOffset = '\n'.repeat(script.loc.start.line - 1) + script.content;
@@ -164,20 +150,18 @@ export function extractVue(
     gettextCalls.push(...extractOxc(file, withOffset, functions));
   }
 
-  function getLine(path: Node[]): number {
+  function getLine(path: Nodes[]): number {
     const parent = path[path.length - 1]!;
-    return parent.loc.start.line;
+    return parent.loc!.start.line;
   }
 
   walk(
-    program as any,
+    program as Nodes,
     {},
     {
       [NodeTypes.ELEMENT](node: ElementNode, { next }) {
         if (node.tag === 'Translate') {
-          gettextCalls.push(
-            new VueComponentTranslation(file, node).gettextCall(),
-          );
+          gettextCalls.push(new VueComponentTranslation(file, node).gettextCall());
         } else {
           next();
         }
@@ -185,12 +169,7 @@ export function extractVue(
       CallExpression(node: CallExpression, { next, path }) {
         const line = getLine(path);
 
-        const result = parseCallExpression(
-          node,
-          functionByIdentifier,
-          file,
-          line,
-        );
+        const result = parseCallExpression(node, functionByIdentifier, file, line);
 
         if (result) gettextCalls.push(result);
         else next();

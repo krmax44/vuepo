@@ -1,7 +1,7 @@
 import path from 'node:path';
-import { expect, onTestFinished, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { MessageExtractor } from '../extract';
-import { cp, glob, readFile, rm, unlink } from 'node:fs/promises';
+import { cp, glob, rm } from 'node:fs/promises';
 import { extractVue } from '../extract/vue-sfc';
 import fs from 'node:fs/promises';
 import { serializeGettextCalls } from '../extract/serializer';
@@ -15,23 +15,37 @@ test('vue sfc', async () => {
     const src = await fs.readFile(path.join(__dirname, file), 'utf-8');
     const { name } = path.parse(file);
 
-    const gettextCalls = extractVue(file, src, {
-      gettext: ['gettext'],
-      ngettext: ['ngettext'],
-      npgettext: ['npgettext'],
-      pgettext: ['pgettext'],
-    });
+    const fn = () =>
+      extractVue(file, src, {
+        gettext: ['gettext'],
+        ngettext: ['ngettext'],
+        npgettext: ['npgettext'],
+        pgettext: ['pgettext'],
+      });
 
-    await expect(gettextCalls).toMatchFileSnapshot(
-      path.join('__snapshots__', 'extraction', name + '.vue.json'),
-      file,
-    );
+    const consoleMock = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    const serialized = serializeGettextCalls(gettextCalls);
+    if (file.includes('Error')) {
+      expect(fn).toThrow();
+    } else {
+      const gettextCalls = fn();
 
-    await expect(serialized).toMatchFileSnapshot(
-      path.join('__snapshots__', 'serialization', name + '.vue.js'),
-    );
+      if (file.includes('Warning')) {
+        expect(consoleMock).toHaveBeenCalledOnce();
+        consoleMock.mockClear();
+      }
+
+      await expect(gettextCalls).toMatchFileSnapshot(
+        path.join('__snapshots__', 'extraction', name + '.vue.json'),
+        file,
+      );
+
+      const serialized = serializeGettextCalls(gettextCalls);
+
+      await expect(serialized).toMatchFileSnapshot(
+        path.join('__snapshots__', 'serialization', name + '.vue.js'),
+      );
+    }
   }
 });
 
@@ -96,9 +110,7 @@ test('extraction', async () => {
   });
 
   async function extract(snapshot: string) {
-    const fixtures = glob(
-      path.join(__dirname, './fixtures/**/*.{vue,js,ts,jsx,tsx}'),
-    );
+    const fixtures = glob(path.join(__dirname, './fixtures/**/*.{vue,js,ts,jsx,tsx}'));
     const paths = await Array.fromAsync(fixtures);
     const extractor = new MessageExtractor(paths, {
       root: path.resolve(__dirname, '../../'),

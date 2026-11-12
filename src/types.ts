@@ -22,10 +22,9 @@ export type PoTranslation = {
   module?: string;
 };
 
-export type ResolvedPoTranslation = Pick<
-  PoTranslation,
-  'messages' | 'context'
-> & { fallback?: boolean };
+export type ResolvedPoTranslation = Pick<PoTranslation, 'messages' | 'context'> & {
+  fallback?: boolean;
+};
 
 export type ReferencedPoTranslation = PoTranslation & { sources: string[] };
 
@@ -41,6 +40,7 @@ export type TranslationRequest = {
   pluralId?: Message;
   context?: string;
   n?: number;
+  module?: string;
 };
 
 export interface Locale {
@@ -48,12 +48,7 @@ export interface Locale {
   plural: (n: number) => number | boolean;
 }
 
-export const gettextFunctions = [
-  'gettext',
-  'ngettext',
-  'pgettext',
-  'npgettext',
-] as const;
+export const gettextFunctions = ['gettext', 'ngettext', 'pgettext', 'npgettext'] as const;
 export type GettextFunction = (typeof gettextFunctions)[number];
 
 export const gettextFunctionsSchema = z.record(
@@ -61,3 +56,7 @@ export const gettextFunctionsSchema = z.record(
   z.array(z.string()),
 );
 export type GettextFunctions = z.infer<typeof gettextFunctionsSchema>;
+
+// function name used for interpolating messages, i.e.
+// pgettext('Greeting', t`Hello ${user}!`)
+export const INTERPOLATION_FN = 't';

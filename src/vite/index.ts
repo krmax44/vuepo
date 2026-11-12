@@ -1,5 +1,8 @@
 import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite';
 import { type VuepoPluginOptions, VuepoVite } from './handler';
+import { parseSync } from 'rolldown/utils';
+import { RolldownMagicString } from 'rolldown';
+import path from 'node:path';
 
 export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
   let config: ResolvedConfig;
@@ -8,94 +11,110 @@ export default function gettextPlugin(options: VuepoPluginOptions): Plugin {
 
   return {
     name: 'vite-gettext',
-    resolveId: {
-      filter: { id: /^vuepo.*$/ },
-      handler(source, importer) {
-        if (!importer) {
-          throw new Error("Can't handle import when importer is unknown");
-        }
-
-        if (!handler) handler = new VuepoVite(options, config, server, this);
-
-        let route = 'translations';
-
-        if (source === 'vuepo:client') {
-          route = 'client';
-        }
-
-        const params = new URLSearchParams(source.split('?')[1]);
-        if (!params.has('moduleHash')) params.set('module', importer);
-
-        return `\0vuepo:${route}?${params}`;
-      },
+    enforce: 'post',
+    buildStart() {
+      handler = new VuepoVite(options, config, server, this);
     },
-    load: {
-      filter: { id: /^\0vuepo:(client|translations)\?.*$/ },
-      async handler(id) {
-        if (!handler) handler = new VuepoVite(options, config, server, this);
-
-        const [_, route, params] = /^\0vuepo:(translations|client)\?(.*)$/.exec(
-          id,
-        )!;
-
-        const urlParams = new URLSearchParams(params);
-
-        const locale = urlParams.get('locale')!;
-
-        if (id.startsWith('\0vuepo:client')) {
-          const moduleId = urlParams.get('module')!;
-          const module = handler.getModule(moduleId);
-          const hash = await handler.getModuleHash(module);
-          const loadableLocale = new Set(options.locales);
-          loadableLocale.delete(options.defaultLocale);
-
-          return `import { vuepo } from 'vuepo/vite-client';
-
-          // ${moduleId}
-          const moduleId = '${hash}';
-          
-          vuepo.registeredModules.add(moduleId);
-
-          vuepo.on('pre-locale-change', async ({ name }) => {
-          console.log('loading', name)
-${[...loadableLocale].map((l, i) => `${i === 0 ? 'if' : 'else if'} (name === '${l}') await import('vuepo:translations?moduleHash=${hash}&locale=${l}');`).join('\n')}
-          });
-          
-          export { vuepo, moduleId };`;
-        } else {
-          const moduleHash = urlParams.get('moduleHash')!;
-          const module = handler.moduleHashes.get(moduleHash);
-
-          if (!module || !module.id) {
-            throw new Error(`Could not find module with hash "${moduleHash}"`);
-          }
-
-          const importedModules = [...handler.findImportedModules(module.id)];
-
-          const moduleTranslations = await handler.getTranslations(
-            locale,
-            importedModules,
-          );
-
-          return `import { vuepo } from 'vuepo/vite-client';
-
-          // translations for ${module.id}
-          
-        
-        export const translations = ${JSON.stringify(moduleTranslations)}
-        
-        vuepo.addMessages(${JSON.stringify(locale)}, translations)`;
-        }
-      },
-    },
+    // moduleParsed(module) {
+    //   try {
+    //     const match = module.importedIds.find(
+    //       (m) => m.includes('dist/vite-client') || m.includes('dist/vue.mjs'),
+    //     );
+    //     debugger;
+    //     if (match) {
+    //       console.log('found vuepo', match);
+    //       debugger;
+    //     }
+    //   } catch {}
+    // },
     configureServer(_server) {
       server = _server;
+
+      server.middlewares.use(async (req, res, next) => {
+        if (req.url?.startsWith('/@translations/')) {
+          const url = new URL(`http://localhost${req.url}`);
+          const locale = url.searchParams.get('locale')!;
+
+          const modules = server.moduleGraph.idToModuleMap.values();
+          const translations = await handler.getTranslations(locale, modules);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(translations));
+        } else next();
+      });
     },
     async configResolved(_config) {
       config = _config;
     },
-    watchChange(id) {
+    watchChange(_id) {
       // TODO: clear module cache when po file changes
+    },
+    renderChunk(code, chunk, _outputOptions, meta) {
+      const { program } = parseSync(chunk.fileName, code);
+      const magicString = meta.magicString ?? new RolldownMagicString(code);
+
+      for (const node of program.body) {
+        if (node.type === 'ImportDeclaration') {
+          // TODO: make sure to catch all vuepo imports
+          const imported = node.specifiers.find(
+            (s) => s.type === 'ImportSpecifier' && s.local.name === 'vuepo',
+          );
+
+          if (imported) {
+            magicString.appendLeft(node.end, `\n${imported.local.name}.register(import.meta.url);`);
+          }
+        }
+      }
+
+      if (!magicString.hasChanged()) return null;
+      if (meta.magicString) return magicString;
+
+      return {
+        code: magicString.toString(),
+        map: magicString
+          .generateMap({
+            hires: true,
+            source: chunk.fileName,
+          })
+          .toString(),
+      };
+    },
+    async generateBundle(_outputOptions, bundle, _isWrite) {
+      const chunks = Object.values(bundle).filter((i) => i.type === 'chunk');
+      const emittedTranslations: Record<string, Record<string, string>> = {};
+
+      for (const chunk of chunks) {
+        const modules = chunk.moduleIds.map((id) => handler.getModule(id));
+        for (const locale of options.locales) {
+          if (locale === options.defaultLocale) continue;
+
+          const translations = await handler.getTranslations(locale, modules);
+          if (translations.length !== 0) {
+            const fileName = `${chunk.fileName}.${locale}.json`;
+            this.emitFile({
+              type: 'asset',
+              fileName,
+              source: JSON.stringify(translations),
+            });
+
+            emittedTranslations[chunk.fileName] ??= {};
+            emittedTranslations[chunk.fileName]![locale] = fileName;
+          }
+        }
+      }
+
+      if (config.build.manifest) {
+        const fileName =
+          typeof config.build.manifest === 'string'
+            ? path.join(config.build.manifest, '../', 'translations.json')
+            : '.vite/translations.json';
+
+        this.emitFile({
+          type: 'asset',
+          fileName,
+          source: JSON.stringify(emittedTranslations),
+        });
+      }
     },
   };
 }

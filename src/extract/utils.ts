@@ -6,11 +6,7 @@ import type {
   TemplateElement as BabelTemplateElement,
   CallExpression as BabelCallExpression,
 } from '@babel/types';
-import {
-  INTERPOLATION_FN,
-  type GettextFunction,
-  type GettextFunctions,
-} from '../types';
+import { INTERPOLATION_FN, type GettextFunction, type GettextFunctions } from '../types';
 
 type TemplateElement = OxcTemplateElement | BabelTemplateElement;
 
@@ -25,7 +21,7 @@ export function functionByIdentifierMap(functions: GettextFunctions) {
 type FunctionByIdentifierMap = ReturnType<typeof functionByIdentifierMap>;
 
 export function serializeString(s: string) {
-  return `\`${s.replaceAll('`', '\`').replaceAll('${', '\${')}\``;
+  return `\`${s.replaceAll('`', '`').replaceAll('${', '${')}\``;
 }
 
 export function gnomeFormatQuasis(quasis: TemplateElement[]): string {
@@ -109,10 +105,6 @@ export function parseCallExpression(
   return { method, file, line, args };
 }
 
-export function logError(
-  method: GettextFunction,
-  file: string,
-  line: number,
-): void {
+export function logError(method: GettextFunction, file: string, line: number): void {
   console.warn(`[vuepo] bad call to ${method} in ${file}:${line}`);
 }
