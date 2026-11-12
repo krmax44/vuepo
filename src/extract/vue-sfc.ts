@@ -59,13 +59,13 @@ export class VueComponentTranslation {
       if (child === this.pluralNode) continue;
 
       if (child.type === NodeTypes.TEXT) {
-        elements.push(child.content.trim());
+        elements.push(child.content);
       } else {
         elements.push(`{${i++}}`);
       }
     }
 
-    const message = elements.join(' ');
+    const message = elements.join('');
 
     if (!message) {
       throw new ExtractionWarning(

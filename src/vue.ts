@@ -147,7 +147,7 @@ function getSlotText(slot?: Slot) {
     }
   }
 
-  return text;
+  return text.trim();
 }
 
 export const translateMixin: ComponentOptionsMixin = {

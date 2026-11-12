@@ -37,11 +37,8 @@ msgstr ""
 #: src/__tests__/fixtures/js/template.js:1 src/__tests__/fixtures/ts/basic.ts:1
 #: src/__tests__/fixtures/ts/basic.tsx:2 src/__tests__/fixtures/vue/Basic.vue:7
 #: src/__tests__/fixtures/vue/BasicOptions.vue:14
-#: src/__tests__/fixtures/vue/Plurals.vue:8
 msgid "Hello World!"
-msgid_plural "Hello Worlds!"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 #: src/__tests__/fixtures/js/basic.jsx:2
 msgid "Hello"
@@ -114,5 +111,11 @@ msgstr[1] ""
 #: src/__tests__/fixtures/vue/Plurals.vue:16
 msgid "Hello World"
 msgid_plural "Hello Worlds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Plurals.vue:8
+msgid "Hello  World!"
+msgid_plural "Hello Worlds!"
 msgstr[0] ""
 msgstr[1] ""

@@ -21,7 +21,7 @@ export function functionByIdentifierMap(functions: GettextFunctions) {
 type FunctionByIdentifierMap = ReturnType<typeof functionByIdentifierMap>;
 
 export function serializeString(s: string) {
-  return `\`${s.replaceAll('`', '`').replaceAll('${', '${')}\``;
+  return `\`${s.replaceAll('`', '`').replaceAll('${', '${').trim()}\``;
 }
 
 export function gnomeFormatQuasis(quasis: TemplateElement[]): string {
