@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { VuepoParser } from '../parse';
 import type { PoTranslation, ReferencedPoTranslation } from '../types';
-import { removeLineNo } from './utils';
+import { parseReference } from '../utils';
 
 export interface Dependency {
   root: string;
@@ -39,7 +39,7 @@ export class VuepoPackage {
 
     // normalize sources from the #: comment from the po files
     // and make them absolute paths
-    const sources = translation.sources.map((s) => path.resolve(root, removeLineNo(s)));
+    const sources = translation.sources.map((s) => path.resolve(root, parseReference(s)));
 
     return sources.some((s) => resolvedModules.has(s));
   }

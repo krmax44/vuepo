@@ -16,6 +16,7 @@ import {
 import type { CodeTranslation, GettextCall } from '../types';
 import { po, type GetTextTranslationRecord } from 'gettext-parser';
 import { z } from 'zod';
+import { parseReference } from '../utils';
 
 function createHeader() {
   const date = new Date();
@@ -143,13 +144,35 @@ export class MessageExtractor {
         translations[context][messageId].msgstr.push('');
       }
 
+      const references = existingMessage?.comments?.reference;
+
       if (existingMessage && existingMessage.msgid_plural !== pluralId) {
-        console.warn('Conflicting plurals for message id', messageId);
+        const message = `Conflicting plurals for message id ${messageId}`;
+
+        references?.split('\n').forEach((ref) => {
+          const [_file, line] = parseReference(ref);
+          const file = path.join(this.options.root, _file);
+          if (
+            !this.warnings.find((w) => w.message === message && w.file === file && w.line === line)
+          ) {
+            this.warnings.push({
+              message,
+              file,
+              line: line!,
+            });
+          }
+        });
+
+        this.warnings.push({
+          message,
+          file: call.file,
+          line: call.line,
+        });
       }
 
       translations[context][messageId].msgid_plural ??= pluralId;
 
-      if (existingMessage?.comments?.reference) {
+      if (references) {
         translations[context][messageId].comments!.reference += '\n';
       }
 

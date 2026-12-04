@@ -22,6 +22,39 @@ const extract = defineCommand({
     });
 
     await extractor.updateMessages();
+
+    const levels = [
+      {
+        exceptions: extractor.warnings,
+        message: 'Found warnings in the following files',
+        output: console.warn,
+      },
+      {
+        exceptions: extractor.errors,
+        message: 'Message extraction failed for the following files',
+        output: console.error,
+      },
+    ];
+
+    for (const { exceptions, message, output } of levels) {
+      if (exceptions.length) {
+        output(`${message}:`);
+
+        const grouped = Object.groupBy(exceptions, (e) => e.message);
+
+        for (const [message, exceptions] of Object.entries(grouped)) {
+          exceptions!.sort((a, b) =>
+            a.file > b.file ? 1 : b.file > a.file ? -1 : a.line - b.line,
+          );
+          output(`  ${message}:`);
+
+          for (const exception of exceptions!) {
+            const file = path.relative(root, exception.file);
+            output(`  - ${file}:${exception.line}`);
+          }
+        }
+      }
+    }
   },
 });
 
