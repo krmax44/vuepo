@@ -1,8 +1,8 @@
 [
   {
     "args": [
-      "`Hello World`",
-      "`Hello Worlds`",
+      "Hello World",
+      "Hello Worlds",
       1,
     ],
     "file": "fixtures/vue/Plurals.vue",
@@ -11,8 +11,8 @@
   },
   {
     "args": [
-      "`Hello  World!`",
-      "`Hello Worlds!`",
+      "Hello  World!",
+      "Hello Worlds!",
       1,
     ],
     "file": "fixtures/vue/Plurals.vue",
@@ -21,8 +21,8 @@
   },
   {
     "args": [
-      ""Hello World"",
-      ""Hello Worlds"",
+      "Hello World",
+      "Hello Worlds",
       1,
     ],
     "file": "fixtures/vue/Plurals.vue",

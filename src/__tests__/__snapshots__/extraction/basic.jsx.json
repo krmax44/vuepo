@@ -1,7 +1,7 @@
 [
   {
     "args": [
-      "'Hello World!'",
+      "Hello World!",
     ],
     "file": "fixtures/js/basic.jsx",
     "line": 1,
@@ -9,7 +9,7 @@
   },
   {
     "args": [
-      "'Hello'",
+      "Hello",
     ],
     "file": "fixtures/js/basic.jsx",
     "line": 2,
@@ -17,7 +17,7 @@
   },
   {
     "args": [
-      "'World'",
+      "World",
     ],
     "file": "fixtures/js/basic.jsx",
     "line": 2,

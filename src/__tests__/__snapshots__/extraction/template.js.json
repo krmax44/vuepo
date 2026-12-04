@@ -1,7 +1,7 @@
 [
   {
     "args": [
-      "'Hello World!'",
+      "Hello World!",
     ],
     "file": "fixtures/js/template.js",
     "line": 1,
@@ -9,7 +9,7 @@
   },
   {
     "args": [
-      "`Hello {0}`",
+      "Hello {0}",
     ],
     "file": "fixtures/js/template.js",
     "line": 2,
@@ -17,8 +17,8 @@
   },
   {
     "args": [
-      "`Foo {0}`",
-      "`Bar {0}`",
+      "Foo {0}",
+      "Bar {0}",
     ],
     "file": "fixtures/js/template.js",
     "line": 3,

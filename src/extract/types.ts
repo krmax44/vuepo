@@ -1,6 +1,31 @@
 import z from 'zod';
-import { gettextFunctionsSchema } from '../types';
-import type { SourceLocation } from '@vue/compiler-core';
+import { gettextFunctionsSchema, type GettextCall } from '../types';
+
+export interface ExtractionException {
+  message: string;
+  file: string;
+  line: number;
+}
+
+export class ExtractionError extends Error implements ExtractionException {
+  constructor(
+    public override message: string,
+    public file: string,
+    public line: number,
+  ) {
+    super(message);
+  }
+
+  toObject(): ExtractionException {
+    const { message, file, line } = this;
+    return { message, file, line };
+  }
+}
+
+export type ExtractionResult = {
+  gettextCalls: GettextCall[];
+  warnings: ExtractionException[];
+};
 
 export const extractionOptionsSchema = z.object({
   functions: gettextFunctionsSchema
@@ -39,21 +64,6 @@ export const extractionOptionsSchema = z.object({
 
 export type ExtractionOptionsInput = z.input<typeof extractionOptionsSchema>;
 export type ExtractionOptions = z.infer<typeof extractionOptionsSchema>;
-
-export interface Warning {
-  message: string;
-  file: string;
-  line: number;
-}
-
-export class ExtractionWarning extends Error {
-  constructor(
-    public override message: string,
-    public loc: SourceLocation,
-  ) {
-    super(message);
-  }
-}
 
 // extracted from @vue/compiler-core
 // tsdown would inline the entire package when importing directly

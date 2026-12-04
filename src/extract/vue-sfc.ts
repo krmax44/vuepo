@@ -11,13 +11,13 @@ import { type GettextFunctions, type GettextCall, type GettextFunction } from '.
 import { parse } from 'vue/compiler-sfc';
 import { walk } from './walk';
 import { extractOxc } from './oxc';
+import { functionByIdentifierMap, gnomeFormatQuasis, parseCallExpression } from './utils';
 import {
-  functionByIdentifierMap,
-  serializeString,
-  gnomeFormatQuasis,
-  parseCallExpression,
-} from './utils';
-import { ExtractionWarning, NodeTypes } from './types';
+  ExtractionError,
+  NodeTypes,
+  type ExtractionException,
+  type ExtractionResult,
+} from './types';
 export class VueComponentTranslation {
   public messageId: string;
   public pluralId?: string;
@@ -45,7 +45,7 @@ export class VueComponentTranslation {
       | AttributeNode
       | undefined;
 
-    return prop?.value?.loc.source;
+    return prop?.value?.content;
   }
 
   getMessage(node: ElementNode, keyword = 'message') {
@@ -67,14 +67,7 @@ export class VueComponentTranslation {
 
     const message = elements.join('');
 
-    if (!message) {
-      throw new ExtractionWarning(
-        '<Translation> was provided with no message. Make sure to not use prop bindings.',
-        node.loc,
-      );
-    }
-
-    return serializeString(message);
+    return message.trim();
   }
 
   findPluralTemplate() {
@@ -96,8 +89,10 @@ export class VueComponentTranslation {
     }
   }
 
-  gettextCall(): GettextCall {
+  gettextCall(): GettextCall | undefined {
     const { messageId, pluralId, context } = this;
+    if (!messageId) return;
+
     let method: GettextFunction;
     let args: Array<string | number>;
 
@@ -130,15 +125,16 @@ export function extractVue(
   file: string,
   source: string,
   functions: GettextFunctions,
-): GettextCall[] {
+): ExtractionResult {
   const parsed = parse(source);
   const program = parsed.descriptor.template?.ast;
 
   const functionByIdentifier = functionByIdentifierMap(functions);
 
-  if (!program) throw Error('Invalid parser result');
+  if (!program) throw new ExtractionError('Invalid Vue file', file, 1);
 
   const gettextCalls: GettextCall[] = [];
+  const warnings: ExtractionException[] = [];
 
   const scripts = [parsed.descriptor.script, parsed.descriptor.scriptSetup].filter(
     (s) => s != null,
@@ -147,7 +143,10 @@ export function extractVue(
   for (const script of scripts) {
     const withOffset = '\n'.repeat(script.loc.start.line - 1) + script.content;
 
-    gettextCalls.push(...extractOxc(file, withOffset, functions));
+    const { warnings, gettextCalls: calls } = extractOxc(file, withOffset, functions);
+
+    gettextCalls.push(...calls);
+    warnings.push(...warnings);
   }
 
   function getLine(path: Nodes[]): number {
@@ -161,7 +160,18 @@ export function extractVue(
     {
       [NodeTypes.ELEMENT](node: ElementNode, { next }) {
         if (node.tag === 'Translate') {
-          gettextCalls.push(new VueComponentTranslation(file, node).gettextCall());
+          const call = new VueComponentTranslation(file, node).gettextCall();
+
+          if (call) {
+            gettextCalls.push(call);
+          } else {
+            warnings.push({
+              message:
+                '<Translate> was provided with no message. Make sure to not use prop bindings.',
+              file,
+              line: node.loc.start.line,
+            });
+          }
         } else {
           next();
         }
@@ -169,10 +179,15 @@ export function extractVue(
       CallExpression(node: CallExpression, { next, path }) {
         const line = getLine(path);
 
-        const result = parseCallExpression(node, functionByIdentifier, file, line);
-
-        if (result) gettextCalls.push(result);
-        else next();
+        try {
+          const result = parseCallExpression(node, functionByIdentifier, file, line);
+          if (result) gettextCalls.push(result);
+          else next();
+        } catch (error) {
+          if (error instanceof ExtractionError) {
+            warnings.push(error.toObject());
+          }
+        }
       },
       TaggedTemplateExpression(node: TaggedTemplateExpression, { next, path }) {
         if (
@@ -194,5 +209,5 @@ export function extractVue(
     },
   );
 
-  return gettextCalls;
+  return { gettextCalls, warnings };
 }

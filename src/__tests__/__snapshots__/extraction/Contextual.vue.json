@@ -2,7 +2,7 @@
   {
     "args": [
       "universe",
-      "`Hello World!`",
+      "Hello World!",
     ],
     "file": "fixtures/vue/Contextual.vue",
     "line": 2,
@@ -11,8 +11,8 @@
   {
     "args": [
       "galaxies",
-      "`Hello World!`",
-      "`Hello Worlds!`",
+      "Hello World!",
+      "Hello Worlds!",
       1,
     ],
     "file": "fixtures/vue/Contextual.vue",

@@ -6,12 +6,52 @@ import { extractOxc } from './oxc';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import {
+  ExtractionError,
   extractionOptionsSchema,
+  type ExtractionException,
   type ExtractionOptions,
   type ExtractionOptionsInput,
+  type ExtractionResult,
 } from './types';
-import { serializeGettextCalls } from './serializer';
-import type { GettextCall } from '../types';
+import type { CodeTranslation, GettextCall } from '../types';
+import { po, type GetTextTranslationRecord } from 'gettext-parser';
+import { z } from 'zod';
+
+function createHeader() {
+  const date = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  const offsetMinutes = -date.getTimezoneOffset();
+  const sign = offsetMinutes >= 0 ? '+' : '-';
+  const offset = Math.abs(offsetMinutes);
+  const timezone = `${sign}${pad(Math.floor(offset / 60))}${pad(offset % 60)}`;
+
+  const dateStr =
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+    `${pad(date.getHours())}:${pad(date.getMinutes())}${timezone}`;
+
+  return {
+    'Project-Id-Version': 'PACKAGE VERSION',
+    'Report-Msgid-Bugs-To': '',
+    'POT-Creation-Date': dateStr,
+    'PO-Revision-Date': 'YEAR-MO-DA HO:MI+ZONE',
+    'Last-Translator': 'FULL NAME <EMAIL@ADDRESS>',
+    'Language-Team': 'LANGUAGE <LL@li.org>',
+    'MIME-Version': '1.0',
+    'Content-Type': 'text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding': '8bit',
+    'Plural-Forms': 'nplurals=INTEGER; plural=EXPRESSION;',
+  };
+}
+
+const str = z.string().nonempty();
+
+const argSchemas = {
+  gettext: z.tuple([str]),
+  ngettext: z.tuple([str, str, z.number().optional()]),
+  pgettext: z.tuple([str, str]),
+  npgettext: z.tuple([str, str, str, z.number().optional()]),
+};
 
 async function loggedSpawn(command: string, args: string[], cwd?: string) {
   const spawnedProcess = spawn(command, args, {
@@ -26,6 +66,8 @@ async function loggedSpawn(command: string, args: string[], cwd?: string) {
 export class MessageExtractor {
   public locales: Set<string>;
   public options: ExtractionOptions;
+  public warnings: ExtractionException[] = [];
+  public errors: ExtractionException[] = [];
 
   constructor(
     public files: Iterable<string> | AsyncIterable<string>,
@@ -37,86 +79,102 @@ export class MessageExtractor {
     this.locales.delete(this.options.defaultLocale);
   }
 
-  async *writeFiles(tmp: string) {
-    const cwd = path.join(tmp, 'src');
-    const folders = new Set<string>();
+  async *getGettextCalls() {
+    this.warnings = [];
+    this.errors = [];
 
     for await (const file of this.files) {
-      const relative = path.relative(this.options.root, file);
-      const rewritten = path.join(cwd, relative);
-      const { dir } = path.parse(rewritten);
-
-      if (!folders.has(dir)) {
-        await mkdir(dir, { recursive: true });
-        folders.add(dir);
-      }
-
       const source = await readFile(file, 'utf-8');
-      let gettextCalls: GettextCall[];
+      let result: ExtractionResult;
 
       try {
         if (file.endsWith('.vue')) {
-          gettextCalls = extractVue(file, source, this.options.functions);
+          result = extractVue(file, source, this.options.functions);
         } else {
-          gettextCalls = extractOxc(file, source, this.options.functions);
+          result = extractOxc(file, source, this.options.functions);
         }
 
-        const serialized = serializeGettextCalls(gettextCalls);
-
-        await writeFile(rewritten, serialized, 'utf-8');
-        yield relative;
-      } catch {
-        console.error('Could not extract messages from file', file);
+        this.warnings.push(...result.warnings);
+        yield* result.gettextCalls;
+      } catch (e) {
+        if (e instanceof ExtractionError) {
+          this.errors.push(e.toObject());
+        } else {
+          this.errors.push({ message: 'Unknown error', file, line: 1 });
+        }
       }
     }
   }
 
-  async writeFileList(tmp: string, filelist: string[]) {
-    const filename = path.join(tmp, 'files.txt');
-    const content = filelist.join('\n');
-    await writeFile(filename, content, 'utf-8');
-    return filename;
-  }
+  getTranslation(call: GettextCall): CodeTranslation {
+    const { method } = call;
+    const args = argSchemas[method].parse(call.args);
 
-  async runXGetText(tmp: string, fileList: string) {
-    const args = [
-      '--language=JavaScript',
-      '--force-po',
-      '--from-code=UTF-8',
-      '--sort-by-file',
-      '--files-from',
-      fileList,
-      '--output',
-      this.potFile(tmp),
-    ];
-
-    if (this.options.omitHeader) {
-      args.push('--omit-header');
-    }
-
-    return await loggedSpawn('xgettext', args, path.join(tmp, 'src'));
-  }
-
-  private potFile(tmp: string) {
-    return path.join(tmp, 'messages.pot');
-  }
-
-  private async extractPotFile(tmp: string) {
-    const files = await Array.fromAsync(this.writeFiles(tmp));
-
-    if (files.length === 0) {
-      throw new Error('No files found.');
-    }
-
-    const fileList = await this.writeFileList(tmp, files);
-
-    const code = await this.runXGetText(tmp, fileList);
-    if (code != 0) {
-      throw new Error('xgettext failed');
+    if (method === 'gettext') {
+      return { messageId: args[0] };
+    } else if (method === 'pgettext') {
+      return { messageId: args[1]!, context: args[0] };
+    } else if (method === 'ngettext') {
+      return { messageId: args[0], pluralId: args[1] };
+    } else {
+      return { messageId: args[1]!, pluralId: args[2] as string, context: args[0] };
     }
   }
 
-  private async createPoFiles(tmp: string) {
+  async getTranslations() {
+    const translations: GetTextTranslationRecord = {};
+
+    for await (const call of this.getGettextCalls()) {
+      const relative = path.relative(this.options.root, call.file);
+
+      const { messageId, pluralId, context: _context } = this.getTranslation(call);
+      const context = _context ?? '';
+
+      translations[context] ??= {};
+      const existingMessage = translations[context][messageId];
+      translations[context][messageId] ??= {
+        msgid: messageId,
+        msgstr: [''],
+        msgctxt: context,
+        comments: { reference: '' },
+      };
+
+      if (pluralId && translations[context][messageId].msgstr.length === 1) {
+        translations[context][messageId].msgstr.push('');
+      }
+
+      if (existingMessage && existingMessage.msgid_plural !== pluralId) {
+        console.warn('Conflicting plurals for message id', messageId);
+      }
+
+      translations[context][messageId].msgid_plural ??= pluralId;
+
+      if (existingMessage?.comments?.reference) {
+        translations[context][messageId].comments!.reference += '\n';
+      }
+
+      const reference = `${relative}:${call.line}`;
+      translations[context][messageId].comments!.reference += reference;
+    }
+
+    return translations;
+  }
+
+  async createPotFile(tmp: string) {
+    const file = path.join(tmp, 'messages.pot');
+    const translations = await this.getTranslations();
+    const data = po.compile({
+      charset: 'UTF-8',
+      headers: createHeader(),
+      translations,
+    });
+
+    await writeFile(file, data);
+
+    return file;
+  }
+
+  async createPoFiles(tmp: string) {
     for (const locale of this.locales) {
       let poExists;
 
@@ -133,10 +191,19 @@ export class MessageExtractor {
         poExists = false;
       }
 
-      const potFile = this.potFile(tmp);
+      const potFile = await this.createPotFile(tmp);
 
       if (poExists) {
-        const args = ['--update', '--previous', '--backup=none', '--lang', locale, poFile, potFile];
+        const args = [
+          '--sort-by-file',
+          '--update',
+          '--previous',
+          '--backup=none',
+          '--lang',
+          locale,
+          poFile,
+          potFile,
+        ];
 
         if (!this.options.fuzzy) {
           args.unshift('--no-fuzzy-matching');
@@ -151,23 +218,25 @@ export class MessageExtractor {
         const { dir } = path.parse(poFile);
         await mkdir(dir, { recursive: true });
 
-        // add language header
-        await loggedSpawn('msgcat', ['--lang', locale, potFile, '--output', poFile]);
+        await loggedSpawn('msgcat', [
+          '--sort-by-file',
+          '--lang',
+          locale,
+          potFile,
+          '--output',
+          poFile,
+        ]);
       }
     }
   }
 
   async updateMessages(): Promise<void> {
-    // oxlint-disable-next-line typescript/unbound-method
-    const { path: tmp, remove: removeTmpDir } = await mkdtempDisposable(
-      path.join(tmpdir(), 'vuepo-'),
-    );
+    const tmp = await mkdtempDisposable(path.join(tmpdir(), 'vuepo-'));
 
     try {
-      await this.extractPotFile(tmp);
-      await this.createPoFiles(tmp);
+      await this.createPoFiles(tmp.path);
     } finally {
-      await removeTmpDir();
+      await tmp.remove();
     }
   }
 }

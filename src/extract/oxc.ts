@@ -3,15 +3,17 @@ import { type GettextFunctions } from '../types';
 import { parseAndWalk } from 'oxc-walker';
 import path from 'node:path';
 import { functionByIdentifierMap, gnomeFormatQuasis, parseCallExpression } from './utils';
+import { ExtractionError, type ExtractionException, type ExtractionResult } from './types';
 
 export function extractOxc(
   file: string,
   source: string,
   functions: GettextFunctions,
-): GettextCall[] {
+): ExtractionResult {
   const { base } = path.parse(file);
 
   const gettextCalls: GettextCall[] = [];
+  const warnings: ExtractionException[] = [];
 
   const functionByIdentifier = functionByIdentifierMap(functions);
 
@@ -35,8 +37,14 @@ export function extractOxc(
     if (node.type === 'CallExpression') {
       const line = getLine(node.start);
 
-      const result = parseCallExpression(node, functionByIdentifier, file, line);
-      if (result) gettextCalls.push(result);
+      try {
+        const result = parseCallExpression(node, functionByIdentifier, file, line);
+        if (result) gettextCalls.push(result);
+      } catch (error) {
+        if (error instanceof ExtractionError) {
+          warnings.push(error.toObject());
+        }
+      }
     }
 
     // TODO: handle member expression
@@ -56,5 +64,5 @@ export function extractOxc(
     }
   });
 
-  return gettextCalls;
+  return { gettextCalls, warnings };
 }

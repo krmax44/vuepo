@@ -7,6 +7,7 @@ import type {
   CallExpression as BabelCallExpression,
 } from '@babel/types';
 import { INTERPOLATION_FN, type GettextFunction, type GettextFunctions } from '../types';
+import { ExtractionError } from './types';
 
 type TemplateElement = OxcTemplateElement | BabelTemplateElement;
 
@@ -20,18 +21,12 @@ export function functionByIdentifierMap(functions: GettextFunctions) {
 
 type FunctionByIdentifierMap = ReturnType<typeof functionByIdentifierMap>;
 
-export function serializeString(s: string) {
-  return `\`${s.replaceAll('`', '`').replaceAll('${', '${').trim()}\``;
-}
-
 export function gnomeFormatQuasis(quasis: TemplateElement[]): string {
-  return `\`${quasis
-    .flatMap((s, i) => (s.tail ? s.value.raw : [s.value.raw, `{${i}}`]))
-    .join('')}\``;
+  return quasis.flatMap((s, i) => (s.tail ? s.value.raw : [s.value.raw, `{${i}}`])).join('');
 }
 
 export function rawFormatQuasis(quasis: TemplateElement[]): string {
-  return `\`${quasis.map((s) => s.value.raw).join('')}\``;
+  return quasis.map((s) => s.value.raw).join('');
 }
 
 const argumentMap: {
@@ -72,7 +67,7 @@ export function parseCallExpression(
   if (!method) return;
 
   if (!validArgCount(method, node.arguments.length)) {
-    return logError(method, file, line);
+    raiseError(method, file, line);
   }
 
   const args = [];
@@ -81,12 +76,12 @@ export function parseCallExpression(
   for (const arg of node.arguments) {
     if (argsExhausted(method, i)) break;
 
-    if (arg.type === 'Literal' && arg.raw) {
+    if (arg.type === 'Literal' && typeof arg.value === 'string') {
       // oxc literal
-      args.push(arg.raw);
-    } else if (arg.type === 'StringLiteral' && arg.extra?.raw) {
+      args.push(arg.value);
+    } else if (arg.type === 'StringLiteral') {
       // babel literal
-      args.push(arg.extra.raw as string);
+      args.push(arg.value);
     } else if (arg.type === 'TemplateLiteral' && arg.expressions.length === 0) {
       args.push(rawFormatQuasis(arg.quasis));
     } else if (
@@ -96,7 +91,7 @@ export function parseCallExpression(
     ) {
       args.push(gnomeFormatQuasis(arg.quasi.quasis));
     } else {
-      return logError(method, file, line);
+      raiseError(method, file, line);
     }
 
     i++;
@@ -105,6 +100,6 @@ export function parseCallExpression(
   return { method, file, line, args };
 }
 
-export function logError(method: GettextFunction, file: string, line: number): void {
-  console.warn(`[vuepo] bad call to ${method} in ${file}:${line}`);
+function raiseError(method: GettextFunction, file: string, line: number): void {
+  throw new ExtractionError(`Bad call to ${method}`, file, line);
 }

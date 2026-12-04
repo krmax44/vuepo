@@ -1,7 +1,7 @@
 [
   {
     "args": [
-      "'Hello World from a JS file!'",
+      "Hello World from a JS file!",
     ],
     "file": "fixtures/js/basic.js",
     "line": 3,
@@ -9,8 +9,8 @@
   },
   {
     "args": [
-      "`{0} JavaScript`",
-      "`{0} JavaScripts`",
+      "{0} JavaScript",
+      "{0} JavaScripts",
     ],
     "file": "fixtures/js/basic.js",
     "line": 4,
@@ -18,8 +18,8 @@
   },
   {
     "args": [
-      "'js context'",
-      "`Hello World!`",
+      "js context",
+      "Hello World!",
     ],
     "file": "fixtures/js/basic.js",
     "line": 5,
@@ -27,9 +27,9 @@
   },
   {
     "args": [
-      ""js context"",
-      "'JavaScript'",
-      "'JavaScripts'",
+      "js context",
+      "JavaScript",
+      "JavaScripts",
     ],
     "file": "fixtures/js/basic.js",
     "line": 6,

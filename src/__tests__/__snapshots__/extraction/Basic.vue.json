@@ -1,7 +1,7 @@
 [
   {
     "args": [
-      "'Hello World from the script block!'",
+      "Hello World from the script block!",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 2,
@@ -9,8 +9,8 @@
   },
   {
     "args": [
-      "'Foo'",
-      "'Bar'",
+      "Foo",
+      "Bar",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 3,
@@ -18,7 +18,7 @@
   },
   {
     "args": [
-      ""Hello World!"",
+      "Hello World!",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 7,
@@ -26,7 +26,7 @@
   },
   {
     "args": [
-      "`Hello World! This is a test!`",
+      "Hello World! This is a test!",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 8,
@@ -34,8 +34,8 @@
   },
   {
     "args": [
-      "'Foo'",
-      "'Bar'",
+      "Foo",
+      "Bar",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 9,
@@ -43,7 +43,7 @@
   },
   {
     "args": [
-      "`Hello {0}!`",
+      "Hello {0}!",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 10,
@@ -51,8 +51,8 @@
   },
   {
     "args": [
-      "'greeting'",
-      "`Hello {0}!`",
+      "greeting",
+      "Hello {0}!",
     ],
     "file": "fixtures/vue/Basic.vue",
     "line": 11,

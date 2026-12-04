@@ -1,14 +1,15 @@
 import path from 'node:path';
-import { expect, onTestFinished, test, vi } from 'vitest';
+import { expect, onTestFinished, test } from 'vitest';
 import { MessageExtractor } from '../extract';
-import { cp, glob, rm } from 'node:fs/promises';
+import { cp, glob, mkdtempDisposable, rm } from 'node:fs/promises';
 import { extractVue } from '../extract/vue-sfc';
 import fs from 'node:fs/promises';
-import { serializeGettextCalls } from '../extract/serializer';
 import { extractOxc } from '../extract/oxc';
 import { checkPoFile } from './utils';
 
-test('vue sfc', async () => {
+const TRANSLATION_CALLS = 35; // the number of calls to gettext/pgettext etc. within the fixtures
+
+test('vue sfc parser', async () => {
   for await (const file of fs.glob('./fixtures/vue/*.vue', {
     cwd: __dirname,
   })) {
@@ -23,40 +24,27 @@ test('vue sfc', async () => {
         pgettext: ['pgettext'],
       });
 
-    const consoleMock = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-
     if (file.includes('Error')) {
       expect(fn).toThrow();
     } else {
-      const gettextCalls = fn();
-
-      if (file.includes('Warning')) {
-        expect(consoleMock).toHaveBeenCalledOnce();
-        consoleMock.mockClear();
-      }
+      const { gettextCalls } = fn();
 
       await expect(gettextCalls).toMatchFileSnapshot(
         path.join('__snapshots__', 'extraction', name + '.vue.json'),
         file,
       );
-
-      const serialized = serializeGettextCalls(gettextCalls);
-
-      await expect(serialized).toMatchFileSnapshot(
-        path.join('__snapshots__', 'serialization', name + '.vue.js'),
-      );
     }
   }
 });
 
-test('javascript/typescript/jsx/tsx', async () => {
+test('oxc parser', async () => {
   for await (const file of fs.glob('./fixtures/{js,ts}/*', {
     cwd: __dirname,
   })) {
     const src = await fs.readFile(path.join(__dirname, file), 'utf-8');
     const { base } = path.parse(file);
 
-    const gettextCalls = extractOxc(file, src, {
+    const { gettextCalls } = extractOxc(file, src, {
       gettext: ['gettext'],
       ngettext: ['ngettext'],
       npgettext: ['npgettext'],
@@ -67,41 +55,11 @@ test('javascript/typescript/jsx/tsx', async () => {
       path.join('__snapshots__', 'extraction', base + '.json'),
       file,
     );
-
-    const serialized = serializeGettextCalls(gettextCalls);
-
-    await expect(serialized).toMatchFileSnapshot(
-      path.join('__snapshots__', 'serialization', base + '.js'),
-    );
   }
 });
 
-test.skip('debug individual file', async () => {
-  const file = './fixtures/js/basic.jsx';
-
-  const src = await fs.readFile(path.join(__dirname, file), 'utf-8');
-  const { base } = path.parse(file);
-
-  const gettextCalls = extractOxc(file, src, {
-    gettext: ['gettext'],
-    ngettext: ['ngettext'],
-    npgettext: ['npgettext'],
-    pgettext: ['pgettext'],
-  });
-
-  await expect(gettextCalls).toMatchFileSnapshot(
-    path.join('__snapshots__', 'extraction', base + '.json'),
-    file,
-  );
-
-  const serialized = serializeGettextCalls(gettextCalls);
-
-  await expect(serialized).toMatchFileSnapshot(
-    path.join('__snapshots__', 'serialization', base + '.js'),
-  );
-});
-
-test('extraction', async () => {
+test('po file generation', async () => {
+  const root = path.resolve(__dirname, '../../');
   const outputDir = path.resolve(__dirname, 'extraction-tmp');
   const de = path.resolve(outputDir, 'de', 'LC_MESSAGES', 'messages.po');
 
@@ -111,17 +69,40 @@ test('extraction', async () => {
 
   async function extract(snapshot: string) {
     const fixtures = glob(path.join(__dirname, './fixtures/**/*.{vue,js,ts,jsx,tsx}'));
-    const paths = await Array.fromAsync(fixtures);
-    const extractor = new MessageExtractor(paths, {
-      root: path.resolve(__dirname, '../../'),
+    const files = await Array.fromAsync(fixtures);
+    const extractor = new MessageExtractor(files, {
+      root,
       locales: ['en', 'de'],
       defaultLocale: 'en',
       outputDir,
     });
 
-    await extractor.updateMessages();
+    await using tmp = await mkdtempDisposable('extractor');
+
+    const calls = await Array.fromAsync(extractor.getGettextCalls());
+    expect(calls).toHaveLength(TRANSLATION_CALLS);
+
+    const translations = await extractor.getTranslations();
+    const references = Object.values(translations)
+      .flatMap((context) =>
+        Object.values(context).flatMap(
+          (message) => message.comments!.reference!.split('\n').length,
+        ),
+      )
+      .reduce((a, b) => a + b, 0);
+    expect(references).toBe(TRANSLATION_CALLS);
+
+    await extractor.createPoFiles(tmp.path);
 
     await checkPoFile(de, snapshot, 'de');
+
+    const exceptions = [extractor.errors, extractor.warnings].map((e) =>
+      e.map((i) => ({ ...i, file: path.relative(root, i.file) })),
+    );
+
+    await expect(exceptions).toMatchFileSnapshot(
+      '__snapshots__/extraction/extractionExceptions.json',
+    );
   }
 
   await extract('__snapshots__/extracted.po'); // create po initially

@@ -1,0 +1,26 @@
+[
+  [
+    {
+      "file": "src/__tests__/fixtures/vue/Error.vue",
+      "line": 1,
+      "message": "Invalid Vue file",
+    },
+  ],
+  [
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 2,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 3,
+      "message": "Bad call to pgettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadComponentArgs.vue",
+      "line": 2,
+      "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+    },
+  ],
+]
