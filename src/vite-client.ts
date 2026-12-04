@@ -31,7 +31,7 @@ window[VUEPO_VITE] ??= new VuepoVite(
 export const vuepo = window[VUEPO_VITE];
 
 async function fetchDev(locale: string): Promise<PoTranslation[]> {
-  const response = await fetch(`${import.meta.env.BASE_URL}@translations/?locale=${locale}`);
+  const response = await fetch(new URL(`/@translations/?locale=${locale}`, import.meta.url));
 
   if (response.status !== 200) {
     throw new Error(`Could not load locale ${locale}. Does it exist?`);
