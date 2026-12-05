@@ -32,29 +32,29 @@
     "cosmiconfig": "^10.0.1",
     "oxc-walker": "^1.1.1",
     "zod": "^4.6.7",
-    "zodline": "^0.3.2"
+    "zodline": "^0.4.0"
   },
   "devDependencies": {
-    "@babel/types": "^8.1.0",
-    "@oxc-project/types": "^0.158.0",
-    "@playwright/test": "^1.65.0",
+    "@babel/types": "^8.1.5",
+    "@oxc-project/types": "^0.161.0",
+    "@playwright/test": "^1.65.2",
     "@types/gettext-parser": "^9.0.0",
-    "@types/node": "^26.6.6",
-    "@vitejs/devtools": "^0.8.2",
-    "@vitejs/plugin-vue": "^6.0.10",
-    "@vitest/coverage-v8": "^5.1.0",
-    "@vue/compiler-core": "^3.5.45",
+    "@types/node": "^26.6.11",
+    "@vitejs/devtools": "^0.9.1",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vue/compiler-core": "^3.5.47",
     "gettext-parser": "^10.0.0",
     "gtxt-nested-test-project": "^1.1.0",
-    "oxc-parser": "^0.158.0",
-    "playwright": "^1.65.0",
-    "rolldown": "^1.3.2",
-    "tsdown": "^0.23.7",
+    "oxc-parser": "^0.161.0",
+    "playwright": "^1.65.2",
+    "rolldown": "^1.4.0",
+    "tsdown": "^0.23.8",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vite-plus": "^1.6.0",
-    "vitest": "^5.1.0",
-    "vue": "^3.5.45"
+    "vite": "^8.4.1",
+    "vite-plus": "^1.9.0",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
   },
   "peerDependencies": {
     "vite": ">7",
@@ -68,5 +68,5 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@11.22.0"
+  "packageManager": "pnpm@12.26.0"
 }
