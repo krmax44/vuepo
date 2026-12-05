@@ -12,6 +12,7 @@ test.beforeAll(async () => {
   server = await createServer({
     root: path.join(__dirname, 'project'),
     configLoader: 'native',
+    logLevel: 'warn',
   });
 
   await server.listen();

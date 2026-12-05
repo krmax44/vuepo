@@ -3,8 +3,12 @@ import { type VuepoPluginOptions, VuepoVite } from './handler';
 import { parseSync } from 'rolldown/utils';
 import { RolldownMagicString } from 'rolldown';
 import path from 'node:path';
+import { loadConfig } from '../config';
+import { localeNeedsFile } from '../utils';
+import type { Locale } from '../types';
 
-export default function vuepo(options: VuepoPluginOptions): Plugin {
+export default async function vuepo(pluginOptions: VuepoPluginOptions): Promise<Plugin> {
+  const vuepoConfig = await loadConfig(pluginOptions.config);
   let config: ResolvedConfig;
   let server: ViteDevServer;
   let handler: VuepoVite;
@@ -13,9 +17,33 @@ export default function vuepo(options: VuepoPluginOptions): Plugin {
     name: 'vite-gettext',
     enforce: 'post',
 
+    resolveId: {
+      filter: { id: /^virtual:vuepo-vite-config$/ },
+      handler() {
+        return '\0virtual:vuepo-vite-config';
+      },
+    },
+    load: {
+      filter: { id: /^\0virtual:vuepo-vite-config$/ },
+      async handler() {
+        await handler.mainPackage.getAllTranslations(new Set());
+
+        const serializeLocale = (locale: Locale) => `{
+          name: ${JSON.stringify(locale.name)},
+          nPlurals: ${locale.nPlurals},
+          plural: ${locale.plural.toString()}
+        }`;
+
+        return `export default {
+          locales: [${vuepoConfig.locales.map(serializeLocale).join()}],
+          defaultLocale: ${serializeLocale(vuepoConfig.defaultLocale)}
+        }`;
+      },
+    },
+
     buildStart() {
       // @ts-expect-error vite and rolldown PluginContext type confusion
-      handler = new VuepoVite(options, config, server, this);
+      handler ??= new VuepoVite(pluginOptions, vuepoConfig, config, server, this);
     },
 
     configureServer(_server) {
@@ -24,7 +52,13 @@ export default function vuepo(options: VuepoPluginOptions): Plugin {
       server.middlewares.use(async (req, res, next) => {
         if (req.url?.startsWith('/@translations/')) {
           const url = new URL(`http://localhost${req.url}`);
-          const locale = url.searchParams.get('locale')!;
+          const localeName = url.searchParams.get('locale')!;
+          const locale = vuepoConfig.locales.find((l) => l.name === localeName);
+
+          if (!locale) {
+            res.statusCode = 404;
+            return res.end();
+          }
 
           const modules = server.moduleGraph.idToModuleMap.values();
           const translations = await handler.getTranslations(locale, modules);
@@ -92,21 +126,20 @@ export default function vuepo(options: VuepoPluginOptions): Plugin {
 
       for (const chunk of chunks) {
         const modules = chunk.moduleIds.map((id) => handler.getModule(id));
-        for (const locale of options.locales) {
-          if (locale === options.defaultLocale) continue;
+        for (const locale of vuepoConfig.locales) {
+          if (!localeNeedsFile(locale, vuepoConfig.defaultLocale)) continue;
 
           const translations = await handler.getTranslations(locale, modules);
-          if (translations.length !== 0) {
-            const fileName = `${chunk.fileName}.${locale}.json`;
-            this.emitFile({
-              type: 'asset',
-              fileName,
-              source: JSON.stringify(translations),
-            });
 
-            emittedTranslations[chunk.fileName] ??= {};
-            emittedTranslations[chunk.fileName]![locale] = fileName;
-          }
+          const fileName = `${chunk.fileName}.${locale.name}.json`;
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source: JSON.stringify(translations),
+          });
+
+          emittedTranslations[chunk.fileName] ??= {};
+          emittedTranslations[chunk.fileName]![locale.name] = fileName;
         }
       }
 

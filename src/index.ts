@@ -1,13 +1,12 @@
 import { Omnibus } from '@hypersphere/omnibus';
 import type {
   Locale,
-  CodeTranslation,
-  PoTranslation,
-  ResolvedPoTranslation,
   Message,
   TemplateMessage,
   TranslationRequest,
+  TranslationTree,
 } from './types';
+import { localeNeedsFile } from './utils';
 
 interface EventDefinitions {
   'locale-changed': [locale: Locale];
@@ -15,33 +14,32 @@ interface EventDefinitions {
 }
 
 export class Vuepo extends Omnibus<EventDefinitions> {
-  public messages!: Record<string, PoTranslation[]>;
-  public currentLocale: Locale;
-  private messageMap?: Map<string, PoTranslation>;
+  public messages: Record<string, TranslationTree>;
+  public currentLocale?: Locale;
 
   constructor(
     public locales: Locale[],
-    public baseLocale: string,
-    currentLocale: string,
+    public defaultLocale: Locale,
   ) {
     super();
-    this.clearMessages();
-    this.currentLocale = this.getLocale(currentLocale);
+    this.messages = Object.fromEntries(locales.map((l) => [l.name, {}]));
   }
 
   public clearMessages() {
-    this.messages = Object.fromEntries(this.locales.map((l) => [l.name, []]));
+    this.messages = {};
   }
 
-  public addMessages(localeCode: string, messages: PoTranslation[]) {
+  public addMessages(localeCode: string, messages: TranslationTree) {
     if (!this.messages[localeCode]) throw new Error('Unknown locale');
 
-    this.messages[localeCode].push(...messages);
-    if (localeCode === this.currentLocale.name) this.updateMessageMap();
-  }
+    this.messages[localeCode] ??= {};
 
-  public hashTranslation({ messageId, pluralId, context, module }: CodeTranslation) {
-    return [messageId, pluralId, context, module].map((s) => s ?? '').join('\0');
+    for (const [context, translations] of Object.entries(messages)) {
+      this.messages[localeCode][context] = Object.assign(
+        this.messages[localeCode][context] ?? {},
+        translations,
+      );
+    }
   }
 
   public getLocale(localeCode: string) {
@@ -56,51 +54,56 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     await this.trigger('pre-locale-change', locale);
 
     this.currentLocale = locale;
-    this.updateMessageMap();
     await this.trigger('locale-changed', locale);
-  }
-
-  public updateMessageMap() {
-    this.messageMap = new Map(
-      this.messages[this.currentLocale.name]!.map((m) => [this.hashTranslation(m), m]),
-    );
   }
 
   public interpolate(string: string, values: any[]): string {
     return values.reduce((s: string, v, i) => s.replace(`{${i}}`, v), string);
   }
 
-  public getMessage({ messageId, pluralId, context, n, module }: TranslationRequest): string {
+  public isPlural(n: number | undefined, locale: Locale): boolean {
+    return n !== undefined && locale.plural(n) != 0;
+  }
+
+  public getMessageIndex(n: number, locale: Locale): number {
+    // adapted from https://github.com/postalsys/gettext/blob/e9091c43801adc57c0ad1934c557eef3a6ed9315/src/plural-forms.ts
+    // (c) 2011-2024 Andris Reinman -- MIT LICENSE
+    const index = Math.trunc(+locale.plural(n));
+    if (!Number.isFinite(index) || index < 0) {
+      return 0;
+    }
+    return Math.min(index, locale.nPlurals - 1);
+  }
+
+  public getMessage({ messageId, pluralId, context, n }: TranslationRequest): string {
+    const locale = this.currentLocale;
+    if (!locale) throw new Error('No locale is currently set');
+
     const resolve = (m: Message): string => (typeof m === 'object' ? m.string : m);
 
     const resolvedMessage = resolve(messageId);
     const resolvedPlural = pluralId ? resolve(pluralId) : undefined;
 
-    const hash = this.hashTranslation({
-      messageId: resolvedMessage,
-      pluralId: resolvedPlural,
-      context,
-      module,
-    });
+    let messages = this.messages[locale.name]?.[context ?? '']?.[resolvedMessage];
 
-    let translation: PoTranslation | ResolvedPoTranslation | undefined = this.messageMap?.get(hash);
+    const messageIndex = this.getMessageIndex(n ?? 1, locale);
+    const isPlural = messageIndex !== 0;
 
-    const messageIndex = n === undefined ? 0 : +this.currentLocale.plural(n);
-    const isPlural = n !== 0;
-
-    let message = translation?.messages[messageIndex];
+    let message = messages?.[messageIndex];
 
     if (message === undefined) {
       // fallback to base language
       message = isPlural && resolvedPlural ? resolvedPlural : resolvedMessage;
 
-      if (this.currentLocale?.name !== this.baseLocale) {
+      if (
+        this.currentLocale?.name !== this.defaultLocale.name ||
+        localeNeedsFile(this.defaultLocale)
+      ) {
         console.error('[vuepo] Did not find translation for message', resolvedMessage);
       }
     }
 
-    const sourceString = isPlural ? messageId : pluralId;
-
+    const sourceString = isPlural ? pluralId : messageId;
     if (typeof sourceString === 'object') {
       return this.interpolate(message, sourceString.values);
     }

@@ -1,0 +1,96 @@
+[
+  [
+    [
+      "Found warnings in the following files:",
+    ],
+    [
+      "  Bad call to gettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:2",
+    ],
+    [
+      "  Bad call to pgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:3",
+    ],
+    [
+      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadComponentArgs.vue:2",
+    ],
+    [
+      "Found warnings in the following files:",
+    ],
+    [
+      "  Bad call to gettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:2",
+    ],
+    [
+      "  Bad call to pgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:3",
+    ],
+    [
+      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadComponentArgs.vue:2",
+    ],
+    [
+      "Found warnings in the following files:",
+    ],
+    [
+      "  Bad call to gettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:2",
+    ],
+    [
+      "  Bad call to pgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:3",
+    ],
+    [
+      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadComponentArgs.vue:2",
+    ],
+  ],
+  [
+    [
+      "Message extraction failed for the following files:",
+    ],
+    [
+      "  Invalid Vue file:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/Error.vue:1",
+    ],
+    [
+      "Message extraction failed for the following files:",
+    ],
+    [
+      "  Invalid Vue file:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/Error.vue:1",
+    ],
+    [
+      "Message extraction failed for the following files:",
+    ],
+    [
+      "  Invalid Vue file:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/Error.vue:1",
+    ],
+  ],
+]

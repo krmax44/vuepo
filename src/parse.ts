@@ -1,22 +1,26 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { po } from 'gettext-parser';
-import type { ReferencedPoTranslation } from './types';
+import type { Locale, ReferencedPoTranslation } from './types';
+import { localeNeedsFile } from './utils';
 
 export class VuepoParser {
   constructor(
-    public locales: string[],
+    public locales: Locale[],
+    public defaultLocale: Locale,
     public localeDir: string,
     public cwd: string,
   ) {}
 
-  async parseLocale(locale: string): Promise<ReferencedPoTranslation[]> {
-    const file = path.resolve(this.cwd, this.localeDir, locale, 'LC_MESSAGES', 'messages.po');
+  async parseLocale(locale: Locale): Promise<ReferencedPoTranslation[]> {
+    if (!localeNeedsFile(locale, this.defaultLocale)) return [];
+
+    const file = path.resolve(this.cwd, this.localeDir, locale.name, 'LC_MESSAGES', 'messages.po');
     let data;
     try {
       data = await readFile(file, 'utf-8');
     } catch {
-      throw new Error(`Could not open po file for locale "${locale}"`);
+      throw new Error(`Could not open po file for locale "${locale.name}"`);
     }
 
     const parsed = po.parse(data);
@@ -27,10 +31,9 @@ export class VuepoParser {
         const translation = parsed.translations[context][messageId];
         if (messageId && translation) {
           if (!translation.comments?.reference?.length) {
-            console.warn(
-              `Translation "${messageId}" is missing source code reference, skipping...`,
+            throw new Error(
+              `Translation "${messageId}" is missing source code reference (${file})`,
             );
-            continue;
           }
 
           translations.push({

@@ -1,14 +1,26 @@
 import { defineCommand, defineConfig, defineOptions, processConfig } from 'zodline';
-import { extractionOptionsSchema } from './extract/types';
+import { loadConfig } from './config';
 import path from 'node:path';
 import { glob } from 'node:fs/promises';
 import { MessageExtractor } from './extract';
 import { version } from '../package.json';
+import { z } from 'zod';
 
 const extract = defineCommand({
   description: 'Extract messages from source code',
-  options: defineOptions(extractionOptionsSchema.omit({ functions: true, formatOutputPath: true })),
-  action: async (options) => {
+  options: defineOptions(
+    z.object({
+      outputDir: z.string().optional().describe('Path to save .po files to'),
+      fuzzy: z.boolean().optional().describe('Fuzzy message matching'),
+      omitHeader: z.boolean().optional().describe('Omit gettext header'),
+      noObsolete: z.boolean().optional().describe('Remove obsolete messages'),
+      exclude: z.array(z.string()).optional().describe('Files to exclude when scanning'),
+      root: z.string().optional().describe('Root directory (defaults to cwd)'),
+    }),
+  ),
+  action: async (cliOptions) => {
+    const options = { ...(await loadConfig()), ...cliOptions };
+
     const root = path.resolve(process.cwd(), options.root);
 
     const paths = glob(options.globPattern, {

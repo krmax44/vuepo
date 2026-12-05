@@ -20,6 +20,7 @@ test.beforeAll(async () => {
     root: path.join(__dirname, 'project'),
     build: { outDir: tmp.path },
     configLoader: 'native',
+    logLevel: 'warn',
   };
 
   await build(config);

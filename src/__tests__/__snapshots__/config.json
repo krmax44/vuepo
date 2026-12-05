@@ -1,0 +1,46 @@
+{
+  "defaultLocale": {
+    "nPlurals": 2,
+    "name": "en",
+    "plural": [Function],
+  },
+  "exclude": [
+    "**/node_modules",
+    "**/.git",
+    "dist",
+    "build",
+  ],
+  "functions": {
+    "gettext": [
+      "gettext",
+      "_",
+    ],
+    "ngettext": [
+      "ngettext",
+    ],
+    "npgettext": [
+      "npgettext",
+    ],
+    "pgettext": [
+      "pgettext",
+    ],
+  },
+  "fuzzy": false,
+  "globPattern": "./src/__tests__/fixtures/**/*.{vue,js,ts,jsx,tsx}",
+  "locales": [
+    {
+      "nPlurals": 2,
+      "name": "en",
+      "plural": [Function],
+    },
+    {
+      "nPlurals": 2,
+      "name": "de",
+      "plural": [Function],
+    },
+  ],
+  "noObsolete": false,
+  "omitHeader": false,
+  "outputDir": "./src/locale",
+  "root": "",
+}

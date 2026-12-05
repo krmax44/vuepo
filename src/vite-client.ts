@@ -1,5 +1,9 @@
 import { Vuepo } from '.';
-import type { PoTranslation } from './types';
+import type { TranslationTree } from './types';
+import { localeNeedsFile } from './utils';
+
+// @ts-expect-error
+import VUEPO_CONFIG from 'virtual:vuepo-vite-config';
 
 class VuepoVite extends Vuepo {
   public registeredModules = new Set<string>();
@@ -18,20 +22,15 @@ declare global {
   }
 }
 
-window[VUEPO_VITE] ??= new VuepoVite(
-  [
-    { name: 'de', plural: (n) => n % 2 === 0 },
-    { name: 'en', plural: (n) => n % 2 === 0 },
-    { name: 'fr', plural: (n) => n % 2 === 0 },
-  ],
-  'en',
-  'en',
-);
+window[VUEPO_VITE] ??= new VuepoVite(VUEPO_CONFIG.locales, VUEPO_CONFIG.defaultLocale);
 
 export const vuepo = window[VUEPO_VITE];
 
-async function fetchDev(locale: string): Promise<PoTranslation[]> {
-  const response = await fetch(new URL(`/@translations/?locale=${locale}`, import.meta.url));
+async function fetchDev(locale: string): Promise<TranslationTree> {
+  const base = new URL(import.meta.url);
+  const url = new URL('/@translations/', base.origin); // using import.meta.url as base directly is unstable
+  url.searchParams.append('locale', locale);
+  const response = await fetch(url);
 
   if (response.status !== 200) {
     throw new Error(`Could not load locale ${locale}. Does it exist?`);
@@ -41,7 +40,7 @@ async function fetchDev(locale: string): Promise<PoTranslation[]> {
 }
 
 vuepo.on('pre-locale-change', async (locale) => {
-  if (locale.name === vuepo.baseLocale) return;
+  if (!localeNeedsFile(locale, vuepo.defaultLocale)) return;
 
   if (import.meta.env.MODE === 'development') {
     const messages = await fetchDev(locale.name);
@@ -70,7 +69,7 @@ import.meta.hot?.on('vuepo-locale-updated', async (data) => {
   const localeName = data?.locale;
   const locale = vuepo.locales.find((l) => l.name === localeName);
 
-  if (localeName === vuepo.currentLocale.name && locale) {
+  if (localeName === vuepo.currentLocale?.name && locale) {
     const messages = await fetchDev(localeName);
     vuepo.clearMessages();
     vuepo.addMessages(localeName, messages);

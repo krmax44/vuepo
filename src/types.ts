@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getPlural } from './locale-list';
 
 export interface GettextCall {
   args: Array<string | number>;
@@ -11,15 +12,19 @@ export interface CodeTranslation {
   messageId: string;
   pluralId?: string;
   context?: string;
-  module?: string;
 }
 
 export type PoTranslation = {
   messageId: string;
   pluralId?: string;
   messages: string[];
-  context?: string;
-  module?: string;
+  context: string;
+};
+
+export type TranslationTree = {
+  [context: string]: {
+    [messageId: string]: PoTranslation['messages'];
+  };
 };
 
 export type ResolvedPoTranslation = Pick<PoTranslation, 'messages' | 'context'> & {
@@ -43,10 +48,25 @@ export type TranslationRequest = {
   module?: string;
 };
 
-export interface Locale {
-  name: string;
-  plural: (n: number) => number | boolean;
-}
+export const localeSchema = z.object({
+  name: z.string().nonempty(),
+  nPlurals: z.number().nonnegative(),
+  plural: z.function({
+    input: [z.number()],
+    output: z.union([z.number(), z.boolean()]),
+  }),
+});
+
+export type Locale = z.infer<typeof localeSchema>;
+
+export const stringLocaleSchema = z.string().pipe(
+  z.transform((name) => {
+    const plural = getPlural(name);
+    if (!plural) throw new Error(`Locale ${name} not recognized. Please define it manually.`);
+
+    return { name, nPlurals: plural.n, plural: plural.fn } as Locale;
+  }),
+);
 
 export const gettextFunctions = ['gettext', 'ngettext', 'pgettext', 'npgettext'] as const;
 export type GettextFunction = (typeof gettextFunctions)[number];

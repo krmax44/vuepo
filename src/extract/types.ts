@@ -1,5 +1,4 @@
-import z from 'zod';
-import { gettextFunctionsSchema, type GettextCall } from '../types';
+import { type GettextCall } from '../types';
 
 export interface ExtractionException {
   message: string;
@@ -26,44 +25,6 @@ export type ExtractionResult = {
   gettextCalls: GettextCall[];
   warnings: ExtractionException[];
 };
-
-export const extractionOptionsSchema = z.object({
-  functions: gettextFunctionsSchema
-    .default({
-      gettext: ['gettext', '_'],
-      ngettext: ['ngettext'],
-      pgettext: ['pgettext'],
-      npgettext: ['npgettext'],
-    })
-    .describe('Map gettext functions, i.e. gettext() → $gt()'),
-  defaultLocale: z.string().describe('Locale used in your calls to gettext, e.g., en'),
-  locales: z.array(z.string()).describe('List of locales, e.g., en,ar,de'),
-  outputDir: z.string().optional().default('./src/locale').describe('Path to save .po files to'),
-  formatOutputPath: z
-    .function({
-      input: [z.string()],
-      output: z.string(),
-    })
-    .optional()
-    .describe('Function that given a locale, returns the path where the .po file should be saved'),
-  fuzzy: z.boolean().optional().default(true).describe('Fuzzy message matching'),
-  omitHeader: z.boolean().optional().default(false).describe('Omit gettext header'),
-  noObsolete: z.boolean().optional().default(false).describe('Remove obsolete messages'),
-  globPattern: z
-    .string()
-    .optional()
-    .default('**/*.{js,ts,vue,jsx,tsx}')
-    .describe('Files to scan for messages'),
-  exclude: z
-    .array(z.string())
-    .optional()
-    .default(['**/node_modules', '**/.git', 'dist', 'build'])
-    .describe('Files to exclude when scanning'),
-  root: z.string().optional().default(process.cwd()).describe('Root directory (defaults to cwd)'),
-});
-
-export type ExtractionOptionsInput = z.input<typeof extractionOptionsSchema>;
-export type ExtractionOptions = z.infer<typeof extractionOptionsSchema>;
 
 // extracted from @vue/compiler-core
 // tsdown would inline the entire package when importing directly

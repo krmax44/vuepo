@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vuepo from 'vuepo/vite-plugin';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export default defineConfig({
   input: {
@@ -24,10 +29,8 @@ export default defineConfig({
   plugins: [
     vue(),
     vuepo({
-      localeDir: './src/locale',
-      locales: ['de', 'en', 'fr'],
-      defaultLocale: 'en',
       dependencies: [{ package: /gtxt-nested-test-project/, localeDir: 'src/locale' }],
+      config: path.join(__dirname),
     }),
   ],
 });

@@ -12,6 +12,7 @@
   "exports": {
     ".": "./dist/index.mjs",
     "./cli": "./dist/cli.mjs",
+    "./config": "./dist/config.mjs",
     "./extract": "./dist/extract/index.mjs",
     "./types": "./dist/types.mjs",
     "./vite-client": "./dist/vite-client.mjs",
@@ -28,6 +29,7 @@
   },
   "dependencies": {
     "@hypersphere/omnibus": "^0.1.6",
+    "cosmiconfig": "^10.0.1",
     "oxc-walker": "^1.1.1",
     "zod": "^4.6.7",
     "zodline": "^0.3.2"

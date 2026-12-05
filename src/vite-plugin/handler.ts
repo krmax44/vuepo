@@ -1,75 +1,66 @@
 import path from 'node:path';
 import { lstat, readFile } from 'node:fs/promises';
 import type { ModuleNode, OptimizedDepInfo, ResolvedConfig, ViteDevServer } from 'vite';
-import type { PoTranslation } from '../types';
+import type { Locale, TranslationTree } from '../types';
 import type { ModuleInfo, PluginContext } from 'rolldown';
 import { isDependency, removeQueryString } from './utils';
 import { VuepoPackage } from './package';
-
-export interface VuepoPluginOptions {
-  locales: string[];
-  defaultLocale: string;
-  localeDir: string;
-  dependencies?: Array<string | RegExp | { package: string | RegExp; localeDir?: string }>;
-}
+import type { ExtractionOptions } from '../config';
+import { translationsToTree } from '../utils';
 
 const MAIN_PACKAGE = Symbol();
 
+export interface VuepoPluginOptions {
+  dependencies?: Array<string | RegExp | { package: string | RegExp; localeDir?: string }>;
+  config?: string;
+}
+
 export class VuepoVite {
-  private mainPackage: VuepoPackage;
-  private packages = new Map<string, VuepoPackage>();
-  private packagesByModule = new Map<string, VuepoPackage>();
+  public mainPackage: VuepoPackage;
+  public packages = new Map<string, VuepoPackage>();
+  public packagesByModule = new Map<string, VuepoPackage>();
   public moduleHashes = new Map<string, ModuleInfo | ModuleNode>();
-  private dev: boolean;
+  public dev: boolean;
 
   constructor(
-    private options: VuepoPluginOptions,
-    private config: ResolvedConfig,
-    private server: ViteDevServer,
-    private pluginCtx: PluginContext,
+    public options: VuepoPluginOptions,
+    public vuepoConfig: ExtractionOptions,
+    public config: ResolvedConfig,
+    public server: ViteDevServer,
+    public pluginCtx: PluginContext,
   ) {
     this.mainPackage = new VuepoPackage(
       {
         root: config.root,
-        localePath: options.localeDir,
+        localePath: vuepoConfig.outputDir,
         packageName: MAIN_PACKAGE,
       },
-      options.locales,
+      vuepoConfig.locales,
+      vuepoConfig.defaultLocale,
     );
-    // @ts-ignore
+    // @ts-expect-error rolldown / vite type confusion
     this.dev = this.pluginCtx.environment.mode === 'dev';
   }
 
-  public getModule(moduleId: string): ModuleNode | ModuleInfo {
+  public getModule(moduleId: string): ModuleNode | ModuleInfo | undefined {
     return this.dev ? this.getModuleDev(moduleId) : this.getModuleProd(moduleId);
   }
 
-  public getModuleDev(moduleId: string): ModuleNode {
-    const module = this.server.moduleGraph.getModuleById(moduleId);
-
-    if (!module) {
-      throw new Error(`Can't find module "${moduleId}"`);
-    }
-
-    return module;
+  private getModuleDev(moduleId: string): ModuleNode | undefined {
+    return this.server.moduleGraph.getModuleById(moduleId);
   }
 
-  public getModuleProd(moduleId: string): ModuleInfo {
-    const module = this.pluginCtx.getModuleInfo(moduleId);
-    if (!module) {
-      throw new Error(`Can't find module "${moduleId}"`);
-    }
-
-    return module;
+  private getModuleProd(moduleId: string): ModuleInfo | undefined {
+    return this.pluginCtx.getModuleInfo(moduleId) ?? undefined;
   }
 
   public *findImportedModules(moduleId: string) {
     if (this.dev) {
       const module = this.getModuleDev(moduleId);
-      yield* this.findImportedModulesDev(module);
+      if (module) yield* this.findImportedModulesDev(module);
     } else {
       const module = this.getModuleProd(moduleId);
-      yield* this.findImportedModulesProd(module);
+      if (module) yield* this.findImportedModulesProd(module);
     }
   }
 
@@ -157,9 +148,9 @@ export class VuepoVite {
   }
 
   public async getTranslations(
-    locale: string,
+    locale: Locale,
     modules: Iterable<ModuleInfo | ModuleNode>,
-  ): Promise<PoTranslation[]> {
+  ): Promise<TranslationTree> {
     const moduleIds = new Set<string>();
 
     const neededPackages = new Set<VuepoPackage>();
@@ -185,7 +176,11 @@ export class VuepoVite {
           vuepoPackage = this.packages.get(packageName);
 
           if (!vuepoPackage) {
-            vuepoPackage = new VuepoPackage(dependency, this.options.locales);
+            vuepoPackage = new VuepoPackage(
+              dependency,
+              this.vuepoConfig.locales,
+              this.vuepoConfig.defaultLocale,
+            );
             this.packages.set(packageName, vuepoPackage);
           }
         } else {
@@ -205,7 +200,7 @@ export class VuepoVite {
       translations.push(...(await vuepoPackage.getTranslations(locale, moduleIds)));
     }
 
-    return translations;
+    return translationsToTree(translations);
   }
 
   public clearCache() {

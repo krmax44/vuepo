@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { expect, onTestFinished, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { access, cp, rm } from 'node:fs/promises';
 import { config } from '../cli';
 import { processConfig } from 'zodline';
@@ -14,17 +14,11 @@ test('cli', async () => {
   const defaultLocale = 'en';
   const tmpPo = path.resolve(__dirname, 'cli-tmp');
 
+  const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
   async function extract(target: string) {
-    const result = processConfig(config, [
-      'extract',
-      '--glob-pattern',
-      './src/__tests__/fixtures/**/*.{vue,js,ts,jsx,tsx}',
-      '--output-dir',
-      tmpPo,
-      ...[...locales].flatMap((l) => ['--locales', l]),
-      '--default-locale',
-      defaultLocale,
-    ]);
+    const result = processConfig(config, ['extract', '--output-dir', tmpPo]);
     await result.command.action(result.options, result.args);
 
     for (const locale of locales) {
@@ -47,4 +41,8 @@ test('cli', async () => {
   );
 
   await extract('__snapshots__/translated.po'); // update po
+
+  await expect([consoleWarn, consoleError].map((m) => m.mock.calls)).toMatchFileSnapshot(
+    '__snapshots__/cli/output.json',
+  );
 });

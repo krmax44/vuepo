@@ -107,7 +107,7 @@ export const Translate = defineComponent({
     if (!translation.value) return () => [];
 
     return () => {
-      const isPlural = n !== undefined && vuepo.currentLocale.plural(n);
+      const isPlural = vuepo.isPlural(n, vuepo.currentLocale!);
       const childNodes = isPlural ? slots.plural?.() : slots.default?.();
 
       if (!childNodes) return translation.value;

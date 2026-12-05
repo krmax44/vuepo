@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { VuepoParser } from '../parse';
-import type { PoTranslation, ReferencedPoTranslation } from '../types';
-import { parseReference } from '../utils';
+import type { Locale, PoTranslation, ReferencedPoTranslation } from '../types';
+import { localeNeedsFile, parseReference } from '../utils';
 
 export interface Dependency {
   root: string;
@@ -19,9 +19,10 @@ export class VuepoPackage {
 
   constructor(
     public dependency: Dependency,
-    public locales: string[],
+    public locales: Locale[],
+    public defaultLocale: Locale,
   ) {
-    this.parser = new VuepoParser(locales, dependency.localePath, dependency.root);
+    this.parser = new VuepoParser(locales, defaultLocale, dependency.localePath, dependency.root);
   }
 
   public translationInModules(translation: ReferencedPoTranslation, modules: Set<string>) {
@@ -39,21 +40,24 @@ export class VuepoPackage {
 
     // normalize sources from the #: comment from the po files
     // and make them absolute paths
-    const sources = translation.sources.map((s) => path.resolve(root, parseReference(s)));
+    const sources = translation.sources.map((s) => path.resolve(root, parseReference(s)[0]));
 
     return sources.some((s) => resolvedModules.has(s));
   }
 
-  public async getTranslations(locale: string, modules: Set<string>): Promise<PoTranslation[]> {
-    if (modules.isSubsetOf(this.seenModules) && this.translations[locale]) {
-      return this.translations[locale];
+  public async getTranslations(locale: Locale, modules: Set<string>): Promise<PoTranslation[]> {
+    const l = locale.name;
+    if (!localeNeedsFile(locale, this.defaultLocale)) return [];
+
+    if (modules.isSubsetOf(this.seenModules) && this.translations[l]) {
+      return this.translations[l];
     }
 
-    this.translations[locale] = await this.parser.parseLocale(locale);
+    this.translations[l] = await this.parser.parseLocale(locale);
 
     this.seenModules = this.seenModules.union(modules);
 
-    return this.translations[locale]
+    return this.translations[l]
       .filter((t) => this.translationInModules(t, modules))
       .map((_t) => {
         const translation = {
@@ -69,6 +73,12 @@ export class VuepoPackage {
         }
         return translation;
       });
+  }
+
+  public async getAllTranslations(modules: Set<string>): Promise<Record<string, PoTranslation[]>> {
+    return Object.fromEntries(
+      await Promise.all(this.locales.map(async (l) => [l, await this.getTranslations(l, modules)])),
+    );
   }
 
   public clearCache() {

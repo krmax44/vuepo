@@ -5,18 +5,16 @@ import { extractVue } from './vue-sfc';
 import { extractOxc } from './oxc';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { ExtractionError, type ExtractionException, type ExtractionResult } from './types';
 import {
-  ExtractionError,
   extractionOptionsSchema,
-  type ExtractionException,
   type ExtractionOptions,
   type ExtractionOptionsInput,
-  type ExtractionResult,
-} from './types';
+} from '../config';
 import type { CodeTranslation, GettextCall } from '../types';
 import { po, type GetTextTranslationRecord } from 'gettext-parser';
 import { z } from 'zod';
-import { parseReference } from '../utils';
+import { localeNeedsFile, parseReference } from '../utils';
 
 function createHeader() {
   const date = new Date();
@@ -76,8 +74,11 @@ export class MessageExtractor {
   ) {
     this.options = extractionOptionsSchema.parse(options);
 
-    this.locales = new Set(this.options.locales);
-    this.locales.delete(this.options.defaultLocale);
+    this.locales = new Set(
+      this.options.locales
+        .filter((l) => localeNeedsFile(l, this.options.defaultLocale))
+        .map((l) => l.name),
+    );
   }
 
   async *getGettextCalls() {
@@ -188,7 +189,7 @@ export class MessageExtractor {
     const translations = await this.getTranslations();
     const data = po.compile({
       charset: 'UTF-8',
-      headers: createHeader(),
+      headers: this.options.omitHeader ? {} : createHeader(),
       translations,
     });
 
