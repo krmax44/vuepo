@@ -37,7 +37,7 @@ test('client', async () => {
 
   await vuepo.setLocale('de');
 
-  vuepo.addMessages(
+  await vuepo.addMessages(
     'de',
     translationsToTree([
       {

@@ -1,17 +1,18 @@
 import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite';
 import { type VuepoPluginOptions, VuepoVite } from './handler';
-import { parseSync } from 'rolldown/utils';
-import { RolldownMagicString } from 'rolldown';
+import { RolldownMagicString, type OutputChunk } from 'rolldown';
 import path from 'node:path';
 import { loadConfig } from '../config';
-import { localeNeedsFile } from '../utils';
-import type { Locale } from '../types';
+import type { Locale, LocalizedTranslationTree } from '../types';
+import { VUEPO_VITE, VUEPO_VITE_REGISTER } from '../const';
 
-export default async function vuepo(pluginOptions: VuepoPluginOptions): Promise<Plugin> {
-  const vuepoConfig = await loadConfig(pluginOptions.config);
+export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Promise<Plugin> {
+  const vuepoConfig = await loadConfig(pluginOptions?.config);
   let config: ResolvedConfig;
   let server: ViteDevServer;
   let handler: VuepoVite;
+
+  const vuepoChunks = new Map<string, LocalizedTranslationTree>();
 
   return {
     name: 'vite-gettext',
@@ -89,26 +90,21 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions): Promise<
       }
     },
 
-    renderChunk(code, chunk, _outputOptions, meta) {
-      const { program } = parseSync(chunk.fileName, code);
+    async renderChunk(code, chunk, _outputOptions, meta) {
+      const translations = await handler.getChunkTranslations(chunk);
+      if (!translations) return;
+
+      vuepoChunks.set(chunk.name, translations);
+
       const magicString = meta.magicString ?? new RolldownMagicString(code);
+      magicString.appendLeft(
+        0,
+        `if (window.${VUEPO_VITE}) await window.${VUEPO_VITE}.register(import.meta.url);
+        else if (window.${VUEPO_VITE_REGISTER}) window.${VUEPO_VITE_REGISTER}.push(import.meta.url);
+        else window.${VUEPO_VITE_REGISTER} = [import.meta.url];`,
+      );
 
-      for (const node of program.body) {
-        if (node.type === 'ImportDeclaration') {
-          // TODO: make sure to catch all vuepo imports
-          const imported = node.specifiers.find(
-            (s) => s.type === 'ImportSpecifier' && s.local.name === 'vuepo',
-          );
-
-          if (imported) {
-            magicString.appendLeft(node.end, `\n${imported.local.name}.register(import.meta.url);`);
-          }
-        }
-      }
-
-      if (!magicString.hasChanged()) return;
       if (meta.magicString) return magicString;
-
       return {
         code: magicString.toString(),
         map: magicString
@@ -120,27 +116,24 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions): Promise<
     },
 
     async generateBundle(_outputOptions, bundle, _isWrite) {
-      const chunks = Object.values(bundle).filter((i) => i.type === 'chunk');
+      const chunks = Object.values(bundle).filter(
+        (c) => c.type === 'chunk' && vuepoChunks.has(c.name),
+      ) as OutputChunk[];
       const emittedTranslations: Record<string, Record<string, string>> = {};
 
       for (const chunk of chunks) {
-        const modules = chunk.moduleIds
-          .map((id) => handler.getModule(id))
-          .filter((m) => m !== undefined);
-        for (const locale of vuepoConfig.locales) {
-          if (!localeNeedsFile(locale, vuepoConfig.defaultLocale)) continue;
+        const translations = vuepoChunks.get(chunk.name)!;
 
-          const translations = await handler.getTranslations(locale, modules);
-
-          const fileName = `${chunk.fileName}.${locale.name}.json`;
+        for (const [locale, tree] of Object.entries(translations)) {
+          const fileName = `${chunk.fileName}.${locale}.json`;
           this.emitFile({
             type: 'asset',
             fileName,
-            source: JSON.stringify(translations),
+            source: JSON.stringify(tree),
           });
 
           emittedTranslations[chunk.fileName] ??= {};
-          emittedTranslations[chunk.fileName]![locale.name] = fileName;
+          emittedTranslations[chunk.fileName]![locale] = fileName;
         }
       }
 

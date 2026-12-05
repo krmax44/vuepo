@@ -27,6 +27,10 @@ export type TranslationTree = {
   };
 };
 
+export type LocalizedTranslationTree = {
+  [locale: string]: TranslationTree;
+};
+
 export type ResolvedPoTranslation = Pick<PoTranslation, 'messages' | 'context'> & {
   fallback?: boolean;
 };

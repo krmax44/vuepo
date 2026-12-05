@@ -1,12 +1,13 @@
 import path from 'node:path';
 import { lstat, readFile } from 'node:fs/promises';
 import type { ModuleNode, OptimizedDepInfo, ResolvedConfig, ViteDevServer } from 'vite';
-import type { Locale, TranslationTree } from '../types';
-import type { ModuleInfo, PluginContext } from 'rolldown';
+import type { Locale, LocalizedTranslationTree, TranslationTree } from '../types';
+import type { ModuleInfo, PluginContext, RenderedChunk } from 'rolldown';
 import { isDependency, removeQueryString } from './utils';
 import { VuepoPackage } from './package';
 import type { ExtractionOptions } from '../config';
-import { translationsToTree } from '../utils';
+import { localeNeedsFile, translationsToTree } from '../utils';
+import { fileURLToPath } from 'node:url';
 
 const MAIN_PACKAGE = Symbol();
 
@@ -14,6 +15,10 @@ export interface VuepoPluginOptions {
   dependencies?: Array<string | RegExp | { package: string | RegExp; localeDir?: string }>;
   config?: string;
 }
+
+const vuepoClientImports = new Set(
+  ['vuepo', 'vuepo/vue', 'vuepo/vite-client'].map((m) => fileURLToPath(import.meta.resolve(m))),
+);
 
 export class VuepoVite {
   public mainPackage: VuepoPackage;
@@ -92,6 +97,32 @@ export class VuepoVite {
     }
 
     yield node;
+  }
+
+  public chunkUsesVuepo(
+    chunk: RenderedChunk,
+    chunks: Record<string, RenderedChunk>,
+    chunksUsingVuepo = new Set<string>(),
+  ): Set<string> | undefined {
+    // check if the chunk imports a client-facing vuepo module directly,
+    // or recursively check if any imported chunks do
+    if (chunk.moduleIds.some((m) => vuepoClientImports.has(m))) {
+      chunksUsingVuepo.add(chunk.name);
+      return chunksUsingVuepo;
+    }
+
+    if (chunk.imports.some((imported) => chunksUsingVuepo.has(imported))) {
+      return chunksUsingVuepo;
+    }
+
+    if (
+      chunk.imports.some(
+        (imported) =>
+          chunks[imported] && this.chunkUsesVuepo(chunks[imported], chunks, chunksUsingVuepo),
+      )
+    ) {
+      return chunksUsingVuepo;
+    }
   }
 
   public async getModulePackage(moduleId: string) {
@@ -201,6 +232,24 @@ export class VuepoVite {
     }
 
     return translationsToTree(translations);
+  }
+
+  public async getChunkTranslations(chunk: RenderedChunk) {
+    const modules = chunk.moduleIds.map((id) => this.getModule(id)).filter((m) => m !== undefined);
+
+    let tree: LocalizedTranslationTree = {};
+    let hasMessages = false;
+
+    for (const locale of this.vuepoConfig.locales) {
+      if (!localeNeedsFile(locale, this.vuepoConfig.defaultLocale)) continue;
+
+      const translations = await this.getTranslations(locale, modules);
+      tree[locale.name] = translations;
+
+      if (Object.keys(translations).length) hasMessages = true;
+    }
+
+    if (hasMessages) return tree;
   }
 
   public clearCache() {

@@ -29,7 +29,7 @@ export class Vuepo extends Omnibus<EventDefinitions> {
     this.messages = {};
   }
 
-  public addMessages(localeCode: string, messages: TranslationTree) {
+  public async addMessages(localeCode: string, messages: TranslationTree) {
     if (!this.messages[localeCode]) throw new Error('Unknown locale');
 
     this.messages[localeCode] ??= {};
@@ -39,6 +39,10 @@ export class Vuepo extends Omnibus<EventDefinitions> {
         this.messages[localeCode][context] ?? {},
         translations,
       );
+    }
+
+    if (this.currentLocale && localeCode === this.currentLocale.name) {
+      await this.trigger('locale-changed', this.currentLocale);
     }
   }
 
