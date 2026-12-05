@@ -89,7 +89,6 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions): Promise<
       }
     },
 
-    // @ts-expect-error somehow there are two incompatible types of RolldownMagicString
     renderChunk(code, chunk, _outputOptions, meta) {
       const { program } = parseSync(chunk.fileName, code);
       const magicString = meta.magicString ?? new RolldownMagicString(code);
@@ -125,7 +124,9 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions): Promise<
       const emittedTranslations: Record<string, Record<string, string>> = {};
 
       for (const chunk of chunks) {
-        const modules = chunk.moduleIds.map((id) => handler.getModule(id));
+        const modules = chunk.moduleIds
+          .map((id) => handler.getModule(id))
+          .filter((m) => m !== undefined);
         for (const locale of vuepoConfig.locales) {
           if (!localeNeedsFile(locale, vuepoConfig.defaultLocale)) continue;
 

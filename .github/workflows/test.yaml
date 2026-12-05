@@ -22,5 +22,7 @@ jobs:
         run: pnpm playwright install --with-deps
       - name: Build
         run: pnpm build
+      - name: Type-check
+        run: pnpm run typecheck
       - name: Test
         run: pnpm run test:coverage && pnpm run test:e2e
