@@ -251,7 +251,7 @@ test('po file generation', async () => {
   await extract('__snapshots__/translated.po'); // update po
 });
 
-test('resets warnings and errors between extraction runs', async () => {
+test('resets warnings between extraction runs', async () => {
   await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-reset-'));
 
   const warningFile = path.join(dir.path, 'warning.js');
@@ -270,8 +270,12 @@ test('resets warnings and errors between extraction runs', async () => {
     await expect(Array.fromAsync(extractor.getGettextCalls())).resolves.toEqual([]);
     expect(extractor.warnings).toEqual([
       { message: 'Bad call to gettext', file: warningFile, line: 1 },
+      {
+        file: brokenFile,
+        line: 1,
+        message: 'Invalid Vue file',
+      },
     ]);
-    expect(extractor.errors).toEqual([{ message: 'Invalid Vue file', file: brokenFile, line: 1 }]);
   }
 });
 

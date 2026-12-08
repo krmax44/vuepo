@@ -131,10 +131,12 @@ export function extractVue(
 
   const functionByIdentifier = functionByIdentifierMap(functions);
 
-  if (!program) throw new ExtractionError('Invalid Vue file', file, 1);
-
   const gettextCalls: GettextCall[] = [];
   const warnings: ExtractionException[] = [];
+  if (!program) {
+    warnings.push({ file, line: 1, message: 'Invalid Vue file' });
+    return { gettextCalls, warnings };
+  }
 
   const scripts = [parsed.descriptor.script, parsed.descriptor.scriptSetup].filter(
     (s) => s != null,

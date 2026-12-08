@@ -1,0 +1,7 @@
+[
+  {
+    "file": "fixtures/vue/WarningInvalidFile.vue",
+    "line": 1,
+    "message": "Invalid Vue file",
+  },
+]

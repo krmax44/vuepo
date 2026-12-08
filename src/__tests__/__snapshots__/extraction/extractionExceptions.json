@@ -1,11 +1,5 @@
 [
-  [
-    {
-      "file": "src/__tests__/fixtures/vue/Error.vue",
-      "line": 1,
-      "message": "Invalid Vue file",
-    },
-  ],
+  [],
   [
     {
       "file": "src/__tests__/fixtures/vue/Everything.vue",
@@ -61,6 +55,11 @@
       "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
       "line": 11,
       "message": "Bad call to ngettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningInvalidFile.vue",
+      "line": 1,
+      "message": "Invalid Vue file",
     },
     {
       "file": "src/__tests__/fixtures/js/warnings.js",

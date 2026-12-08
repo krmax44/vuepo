@@ -91,6 +91,12 @@
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:11",
     ],
     [
+      "  Invalid Vue file:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningInvalidFile.vue:1",
+    ],
+    [
       "  Bad call to npgettext:",
     ],
     [
@@ -190,6 +196,12 @@
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:11",
     ],
     [
+      "  Invalid Vue file:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningInvalidFile.vue:1",
+    ],
+    [
       "  Bad call to npgettext:",
     ],
     [
@@ -289,6 +301,12 @@
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:11",
     ],
     [
+      "  Invalid Vue file:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningInvalidFile.vue:1",
+    ],
+    [
       "  Bad call to npgettext:",
     ],
     [
@@ -298,33 +316,5 @@
       "  - src/__tests__/fixtures/js/warnings.js:10",
     ],
   ],
-  [
-    [
-      "Message extraction failed for the following files:",
-    ],
-    [
-      "  Invalid Vue file:",
-    ],
-    [
-      "  - src/__tests__/fixtures/vue/Error.vue:1",
-    ],
-    [
-      "Message extraction failed for the following files:",
-    ],
-    [
-      "  Invalid Vue file:",
-    ],
-    [
-      "  - src/__tests__/fixtures/vue/Error.vue:1",
-    ],
-    [
-      "Message extraction failed for the following files:",
-    ],
-    [
-      "  Invalid Vue file:",
-    ],
-    [
-      "  - src/__tests__/fixtures/vue/Error.vue:1",
-    ],
-  ],
+  [],
 ]
