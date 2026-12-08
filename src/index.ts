@@ -101,7 +101,7 @@ export class Vuepo extends Omnibus<EventDefinitions> {
 
       if (
         this.currentLocale?.name !== this.defaultLocale.name ||
-        localeNeedsFile(this.defaultLocale)
+        localeNeedsFile(this.defaultLocale, this.defaultLocale)
       ) {
         console.error('[vuepo] Did not find translation for message', resolvedMessage);
       }

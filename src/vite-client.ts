@@ -6,14 +6,18 @@ import { localeNeedsFile } from './utils';
 // @ts-expect-error
 import VUEPO_CONFIG from 'virtual:vuepo-vite-config';
 
+type RegisteredModules = {
+  [locale: string]: Set<string>;
+};
+
 class VuepoVite extends Vuepo {
-  private registeredModules = new Set<string>();
+  private registeredModules: RegisteredModules = {};
   private loadedModules: Record<string, Set<string>> = {};
   private loadingModules: Record<string, Set<string>> = {};
 
   constructor(locales: Locale[], defaultLocale: Locale) {
     super(locales, defaultLocale);
-    this.on('pre-locale-change', (l) => void this.loadMessages(l));
+    this.on('pre-locale-change', (l) => this.loadMessages(l));
 
     import.meta.hot?.on('vuepo-locale-updated', async (data) => {
       const localeName = data?.locale;
@@ -50,8 +54,11 @@ class VuepoVite extends Vuepo {
   private async loadMessagesProd(locale: string, _modules?: Set<string>) {
     this.loadingModules[locale] ??= new Set();
 
-    const modules = (_modules ?? this.registeredModules).difference(this.loadingModules[locale]);
+    const comparor = _modules ?? this.registeredModules[locale] ?? new Set();
+    const modules = comparor.difference(this.loadingModules[locale]);
     this.loadingModules[locale] = this.loadingModules[locale].union(modules);
+
+    const base = new URL(import.meta.env.BASE_URL, import.meta.url);
 
     const promises: Promise<void>[] = [];
     for (const module of modules) {
@@ -59,7 +66,8 @@ class VuepoVite extends Vuepo {
 
       const load = async () => {
         try {
-          const response = await fetch(`${module}.${locale}.json`);
+          const url = new URL(module, base);
+          const response = await fetch(url);
           if (response.status !== 200) {
             throw new Error(`Bad HTTP status ${response.status}`);
           } else {
@@ -81,10 +89,14 @@ class VuepoVite extends Vuepo {
     await Promise.all(promises);
   }
 
-  public async register(module: string) {
-    this.registeredModules.add(module);
-    if (this.currentLocale) {
-      await this.loadMessages(this.currentLocale, new Set([module]));
+  public async register(fileByLocale: Record<string, string>) {
+    for (const [locale, file] of Object.entries(fileByLocale)) {
+      this.registeredModules[locale] ??= new Set();
+      this.registeredModules[locale].add(file);
+
+      if (this.currentLocale?.name === locale) {
+        await this.loadMessages(this.currentLocale, new Set([file]));
+      }
     }
   }
 }

@@ -49,11 +49,9 @@ export class VuepoPackage {
     const l = locale.name;
     if (!localeNeedsFile(locale, this.defaultLocale)) return [];
 
-    if (modules.isSubsetOf(this.seenModules) && this.translations[l]) {
-      return this.translations[l];
+    if (!this.translations[l] || !modules.isSubsetOf(this.seenModules)) {
+      this.translations[l] = await this.parser.parseLocale(locale);
     }
-
-    this.translations[l] = await this.parser.parseLocale(locale);
 
     this.seenModules = this.seenModules.union(modules);
 

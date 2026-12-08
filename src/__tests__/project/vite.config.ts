@@ -8,6 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig({
+  root: __dirname,
   input: {
     vue: './vue.html',
     js: './js.html',
@@ -33,4 +34,5 @@ export default defineConfig({
       config: path.join(__dirname),
     }),
   ],
+  logLevel: 'warn',
 });

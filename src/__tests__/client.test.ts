@@ -32,7 +32,7 @@ test('client', async () => {
       { name: 'en', plural: (n) => (n === 1 ? 0 : 1), nPlurals: 2 },
       { name: 'de', plural: (n) => n !== 1, nPlurals: 2 },
     ],
-    { name: 'de', plural: (n) => n !== 1, nPlurals: 2 },
+    { name: 'en', plural: (n) => n !== 1, nPlurals: 2 },
   );
 
   await vuepo.setLocale('de');
@@ -76,6 +76,8 @@ test('client', async () => {
     ]),
   );
 
+  const consoleMock = vi.spyOn(console, 'error');
+
   expect(vuepo.gettext('Hello World')).toBe('Hallo Welt');
   expect(vuepo.gettext`Hello World`).toBe('Hallo Welt');
   expect(vuepo.gettext`Hello ${'user'}`).toBe('Hallo user');
@@ -94,7 +96,7 @@ test('client', async () => {
     vuepo.npgettext('with another context', t`Hello ${3} World!`, t`Hello ${4} Worlds!`, 3),
   ).toBe('Hallo 4 Kontexte!');
 
-  const consoleMock = vi.spyOn(console, 'error');
+  expect(consoleMock).not.toHaveBeenCalled();
 
   expect(vuepo.gettext('Does not exist')).toBe('Does not exist');
   expect(vuepo.gettext('Hello Context')).toBe('Hello Context');

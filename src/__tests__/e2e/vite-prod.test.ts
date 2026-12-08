@@ -4,7 +4,6 @@ import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import type { AddressInfo } from 'node:net';
 import { mkdtempDisposable, type DisposableTempDir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,13 +13,12 @@ let tmp: DisposableTempDir;
 let url: string;
 
 test.beforeAll(async () => {
-  tmp = await mkdtempDisposable(path.join(tmpdir(), 'vite-prod-'));
+  tmp = await mkdtempDisposable(path.join(__dirname, 'vite-prod-'));
 
   const config: InlineConfig = {
-    root: path.join(__dirname, 'project'),
+    root: path.resolve(__dirname, '..', 'project'),
     build: { outDir: tmp.path },
     configLoader: 'native',
-    logLevel: 'warn',
   };
 
   await build(config);
@@ -32,8 +30,8 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  await tmp.remove();
   await server.close();
+  await tmp.remove();
 });
 
 test('vue', async ({ page }) => {

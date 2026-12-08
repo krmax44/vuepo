@@ -1,10 +1,17 @@
-import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite';
+import { parseSync, type Plugin, type ResolvedConfig, type ViteDevServer } from 'vite';
 import { type VuepoPluginOptions, VuepoVite } from './handler';
-import { RolldownMagicString, type OutputChunk } from 'rolldown';
+import { RolldownMagicString } from 'rolldown';
 import path from 'node:path';
 import { loadConfig } from '../config';
-import type { Locale, LocalizedTranslationTree } from '../types';
-import { VUEPO_VITE, VUEPO_VITE_REGISTER } from '../const';
+import type { Locale } from '../types';
+import { VUEPO_VITE } from '../const';
+import { afterImports } from './utils';
+
+export type TranslationManifest = {
+  [chunkName: string]: {
+    [locale: string]: string;
+  };
+};
 
 export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Promise<Plugin> {
   const vuepoConfig = await loadConfig(pluginOptions?.config);
@@ -12,7 +19,7 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Pro
   let server: ViteDevServer;
   let handler: VuepoVite;
 
-  const vuepoChunks = new Map<string, LocalizedTranslationTree>();
+  const emittedFiles: { locale: string; chunkName: string; translationFile: string }[] = [];
 
   return {
     name: 'vite-gettext',
@@ -94,14 +101,34 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Pro
       const translations = await handler.getChunkTranslations(chunk);
       if (!translations) return;
 
-      vuepoChunks.set(chunk.name, translations);
+      const translationFiles: Record<string, string> = {};
+
+      for (const [locale, tree] of Object.entries(translations)) {
+        const name = `translations/${chunk.name}-${locale}.json`;
+
+        const assetId = this.emitFile({
+          type: 'asset',
+          name,
+          source: JSON.stringify(tree),
+        });
+
+        const translationFile = this.getFileName(assetId);
+        translationFiles[locale] = translationFile;
+
+        emittedFiles.push({
+          locale,
+          chunkName: chunk.name,
+          translationFile,
+        });
+      }
+
+      const parsed = parseSync(chunk.fileName, code);
+      const pos = afterImports(parsed);
 
       const magicString = meta.magicString ?? new RolldownMagicString(code);
       magicString.appendLeft(
-        0,
-        `if (window.${VUEPO_VITE}) await window.${VUEPO_VITE}.register(import.meta.url);
-        else if (window.${VUEPO_VITE_REGISTER}) window.${VUEPO_VITE_REGISTER}.push(import.meta.url);
-        else window.${VUEPO_VITE_REGISTER} = [import.meta.url];`,
+        pos,
+        `await window.${VUEPO_VITE}.register(${JSON.stringify(translationFiles)});`,
       );
 
       if (meta.magicString) return magicString;
@@ -109,33 +136,14 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Pro
         code: magicString.toString(),
         map: magicString
           .generateMap({
-            source: chunk.fileName,
+            source: chunk.name,
           })
           .toString(),
       };
     },
 
-    async generateBundle(_outputOptions, bundle, _isWrite) {
-      const chunks = Object.values(bundle).filter(
-        (c) => c.type === 'chunk' && vuepoChunks.has(c.name),
-      ) as OutputChunk[];
-      const emittedTranslations: Record<string, Record<string, string>> = {};
-
-      for (const chunk of chunks) {
-        const translations = vuepoChunks.get(chunk.name)!;
-
-        for (const [locale, tree] of Object.entries(translations)) {
-          const fileName = `${chunk.fileName}.${locale}.json`;
-          this.emitFile({
-            type: 'asset',
-            fileName,
-            source: JSON.stringify(tree),
-          });
-
-          emittedTranslations[chunk.fileName] ??= {};
-          emittedTranslations[chunk.fileName]![locale] = fileName;
-        }
-      }
+    async generateBundle(_outputOptions, bundle) {
+      const chunks = Object.values(bundle).filter((c) => c.type === 'chunk');
 
       if (config.build.manifest) {
         const fileName =
@@ -143,10 +151,18 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Pro
             ? path.join(config.build.manifest, '../', 'translations.json')
             : '.vite/translations.json';
 
+        const manifest: TranslationManifest = {};
+
+        for (const { chunkName, locale, translationFile } of emittedFiles) {
+          const { fileName } = chunks.find((c) => c.name === chunkName)!;
+          manifest[fileName] ??= {};
+          manifest[fileName][locale] = translationFile;
+        }
+
         this.emitFile({
           type: 'asset',
           fileName,
-          source: JSON.stringify(emittedTranslations),
+          source: JSON.stringify(manifest),
         });
       }
     },

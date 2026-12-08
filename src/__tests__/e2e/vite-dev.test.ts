@@ -10,9 +10,8 @@ let server: ViteDevServer;
 
 test.beforeAll(async () => {
   server = await createServer({
-    root: path.join(__dirname, 'project'),
+    root: path.join(__dirname, '..', 'project'),
     configLoader: 'native',
-    logLevel: 'warn',
   });
 
   await server.listen();
@@ -40,7 +39,6 @@ test('js', async ({ page }) => {
   const { port } = server.httpServer!.address() as AddressInfo;
   await page.goto(`http://localhost:${port}/js.html`);
 
-  await page.pause();
   await expect(page.locator('#app')).toContainText('Hallo von da unten!');
   await page.getByRole('button', { name: 'en' }).click();
   await expect(page.locator('#app')).toContainText('Hello from down there!');

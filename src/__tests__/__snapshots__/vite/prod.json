@@ -1,0 +1,40 @@
+{
+  "assets/js-": {
+    "de": {
+      "": {
+        "Hello from down there!": [
+          "Hallo von da unten!",
+        ],
+      },
+    },
+    "fr": {
+      "": {
+        "Hello from down there!": [
+          "Salut de là-bas!",
+        ],
+      },
+    },
+  },
+  "assets/vue-": {
+    "de": {
+      "": {
+        "Hello {0}!": [
+          "Hallo {0}!",
+        ],
+        "Hello{0} World!": [
+          "Hallo{0} World!",
+        ],
+      },
+    },
+    "fr": {
+      "": {
+        "Hello World!": [
+          "Bonjour tout le monde!",
+        ],
+        "Hello {0}!": [
+          "Bonjour {0}!",
+        ],
+      },
+    },
+  },
+}

@@ -1,0 +1,29 @@
+{
+  "de": {
+    "": {
+      "Hello from down there!": [
+        "Hallo von da unten!",
+      ],
+      "Hello {0}!": [
+        "Hallo {0}!",
+      ],
+      "Hello{0} World!": [
+        "Hallo{0} World!",
+      ],
+    },
+  },
+  "en": {},
+  "fr": {
+    "": {
+      "Hello World!": [
+        "Bonjour tout le monde!",
+      ],
+      "Hello from down there!": [
+        "Salut de là-bas!",
+      ],
+      "Hello {0}!": [
+        "Bonjour {0}!",
+      ],
+    },
+  },
+}

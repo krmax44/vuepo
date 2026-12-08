@@ -20,6 +20,9 @@
     "./vue": "./dist/vue.mjs",
     "./package.json": "./package.json"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsdown",
     "test": "vitest run && playwright test",
