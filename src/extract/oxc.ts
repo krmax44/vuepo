@@ -43,6 +43,8 @@ export function extractOxc(
       } catch (error) {
         if (error instanceof ExtractionError) {
           warnings.push(error.toObject());
+        } else {
+          throw error;
         }
       }
     }
