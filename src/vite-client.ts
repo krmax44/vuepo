@@ -1,5 +1,5 @@
 import { Vuepo } from '.';
-import { VUEPO_VITE, VUEPO_VITE_REGISTER } from './const';
+import { VUEPO_VITE } from './const';
 import type { Locale } from './types';
 import { localeNeedsFile } from './utils';
 
@@ -104,11 +104,8 @@ class VuepoVite extends Vuepo {
 declare global {
   interface Window {
     [VUEPO_VITE]: VuepoVite;
-    [VUEPO_VITE_REGISTER]: string[];
   }
 }
 
 window[VUEPO_VITE] ??= new VuepoVite(VUEPO_CONFIG.locales, VUEPO_CONFIG.defaultLocale);
 export const vuepo = window[VUEPO_VITE];
-
-window[VUEPO_VITE_REGISTER]?.forEach((m) => vuepo.register(m));

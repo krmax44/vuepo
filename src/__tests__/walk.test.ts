@@ -373,6 +373,50 @@ test('returns undefined if there are no child transformations', () => {
   expect(result).toBeUndefined();
 });
 
+interface Parent {
+  type: 'Parent';
+  child: A;
+}
+
+type ParentNode = Parent | A | TransformedA;
+
+test('transforms non-array children when using next', () => {
+  const tree: ParentNode = {
+    type: 'Parent',
+    child: { type: 'A' },
+  };
+
+  const transformed = walk<ParentNode>(tree, null, {
+    Parent(_node, { next }) {
+      next();
+    },
+    A() {
+      return { type: 'TransformedA' };
+    },
+  });
+
+  expect(transformed).toEqual({
+    type: 'Parent',
+    child: { type: 'TransformedA' },
+  });
+  expect(tree.child.type).toBe('A');
+});
+
+test('leaves non-object array entries untouched', () => {
+  const tree = {
+    type: 'Root',
+    children: [{ type: 'A' }, null, 42],
+  } as unknown as TestNode;
+
+  const transformed = walk(tree, null, {
+    A() {
+      return { type: 'TransformedA' };
+    },
+  }) as Root;
+
+  expect(transformed.children).toEqual([{ type: 'TransformedA' }, null, 42]);
+});
+
 test('keeps non-enumerable properties', () => {
   const tree: TestNode = {
     type: 'Root',

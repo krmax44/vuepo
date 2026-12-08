@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
-import { viteDev } from './utils';
+import { projectDir, viteDev } from './utils';
 import {
   cp,
   mkdtempDisposable,
@@ -8,11 +8,10 @@ import {
   type DisposableTempDir,
 } from 'node:fs/promises';
 import path from 'node:path';
-import type { LocalizedTranslationTree, TranslationTree } from '../types';
+import type { LocalizedTranslationTree, TranslationTree } from '../../types';
 import type { AddressInfo } from 'node:net';
 import type { ViteDevServer } from 'vite';
 
-const projectDir = path.join(__dirname, 'project');
 const devEntries = ['vue.html', 'js.html', './src/js.ts', './src/vue.ts'];
 
 function serverBase(server: ViteDevServer) {
@@ -53,8 +52,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await server.close();
-  await dir.remove();
+  await server?.close();
+  await dir?.remove();
 });
 
 afterEach(() => {
@@ -72,11 +71,28 @@ test('dev', async () => {
   await expect(translations).toMatchFileSnapshot('__snapshots__/vite/dev.json');
 });
 
+test('returns 404 for unknown or missing locales', async () => {
+  for (const url of ['/@translations/?locale=xx', '/@translations/']) {
+    const response = await fetch(new URL(url, serverBase(server)));
+    expect(response.status).toBe(404);
+  }
+});
+
 test('ignores changes to non-po files', async () => {
   const hotSend = vi.spyOn(server.hot, 'send');
   const file = path.join(dir.path, 'src/js.ts');
 
   await server.environments.client.pluginContainer.watchChange(file, { event: 'update' });
+
+  expect(hotSend).not.toHaveBeenCalledWith(
+    expect.objectContaining({ event: 'vuepo-locale-updated' }),
+  );
+});
+
+test('ignores po files outside a locale directory', async () => {
+  const hotSend = vi.spyOn(server.hot, 'send');
+
+  server.watcher.emit('change', 'messages.po');
 
   expect(hotSend).not.toHaveBeenCalledWith(
     expect.objectContaining({ event: 'vuepo-locale-updated' }),

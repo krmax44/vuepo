@@ -21,7 +21,6 @@ export interface Context<T, U> {
   next: (state?: U) => T | void;
   path: T[];
   state: U;
-  stop: () => void;
   visit: (node: T, state?: U) => T;
 }
 
@@ -35,14 +34,11 @@ export function walk<T extends BaseNode, U = Record<string, any> | null>(
 ): T {
   const universal = (visitors as any)._ as Visitor<T, U, T | void> | undefined;
 
-  let stopped = false;
-
   function default_visitor(_: T, { next }: { next: (next_state?: U) => void }) {
     next();
   }
 
   function visit(node: T, path: T[], state: U): T | undefined {
-    if (stopped) return;
     if (!node || !('type' in node)) return;
 
     let result: T | void;

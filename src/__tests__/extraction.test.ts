@@ -58,6 +58,130 @@ test('oxc parser', async () => {
   }
 });
 
+test('oxc parser reports bad calls', () => {
+  const functions = {
+    gettext: ['gettext'],
+    ngettext: ['ngettext'],
+    npgettext: ['npgettext'],
+    pgettext: ['pgettext'],
+  };
+
+  const { gettextCalls, warnings } = extractOxc(
+    'bad.js',
+    "gettext(42);\nngettext('One');",
+    functions,
+  );
+
+  expect(gettextCalls).toEqual([]);
+  expect(warnings).toEqual([
+    { message: 'Bad call to gettext', file: 'bad.js', line: 1 },
+    { message: 'Bad call to ngettext', file: 'bad.js', line: 2 },
+  ]);
+});
+
+test('warns about conflicting plurals', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-conflict-'));
+  const files = ['a.js', 'b.js', 'c.js'].map((file) => path.join(dir.path, file));
+
+  await fs.writeFile(files[0]!, "gettext('Conflict');");
+  await fs.writeFile(files[1]!, "ngettext('Conflict', 'Conflicts', 2);");
+  await fs.writeFile(files[2]!, "ngettext('Conflict', 'Other conflicts', 2);");
+
+  const extractor = new MessageExtractor(files, {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+  });
+
+  const translations = await extractor.getTranslations();
+
+  expect(translations['']?.['Conflict']).toEqual({
+    msgid: 'Conflict',
+    msgid_plural: 'Conflicts',
+    msgstr: ['', ''],
+    msgctxt: '',
+    comments: { reference: 'a.js:1\nb.js:1\nc.js:1' },
+  });
+
+  const warnings = extractor.warnings.map((warning) => ({
+    ...warning,
+    file: path.relative(dir.path, warning.file),
+  }));
+
+  expect(warnings).toEqual([
+    { message: 'Conflicting plurals for message id Conflict', file: 'a.js', line: 1 },
+    { message: 'Conflicting plurals for message id Conflict', file: 'b.js', line: 1 },
+    { message: 'Conflicting plurals for message id Conflict', file: 'c.js', line: 1 },
+  ]);
+});
+
+test('errors when messages cannot be merged', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-merge-'));
+  await using tmp = await mkdtempDisposable(path.join(__dirname, 'extract-pot-'));
+
+  const bin = path.join(dir.path, 'bin');
+  const msgmerge = path.join(bin, 'msgmerge');
+
+  await fs.mkdir(bin, { recursive: true });
+  await fs.writeFile(msgmerge, '#!/bin/sh\nexit 1\n');
+  await fs.chmod(msgmerge, 0o755);
+
+  const poFile = path.join(dir.path, 'locale', 'de', 'LC_MESSAGES', 'messages.po');
+  await fs.mkdir(path.dirname(poFile), { recursive: true });
+  await fs.writeFile(poFile, '');
+
+  const source = path.join(dir.path, 'source.js');
+  await fs.writeFile(source, "gettext('Hello');");
+
+  const extractor = new MessageExtractor([source], {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+    outputDir: 'locale',
+  });
+
+  const originalPath = process.env.PATH;
+  process.env.PATH = `${bin}${path.delimiter}${originalPath}`;
+
+  try {
+    await expect(extractor.createPoFiles(tmp.path)).rejects.toThrow('Could not merge messages');
+
+    const fuzzyExtractor = new MessageExtractor([source], {
+      root: dir.path,
+      locales: ['de'],
+      defaultLocale: 'en',
+      outputDir: 'locale',
+      fuzzy: true,
+    });
+
+    await expect(fuzzyExtractor.createPoFiles(tmp.path)).rejects.toThrow(
+      'Could not merge messages',
+    );
+  } finally {
+    process.env.PATH = originalPath;
+  }
+});
+
+test('creates pot files without headers', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-header-'));
+  const file = path.join(dir.path, 'source.js');
+
+  await fs.writeFile(file, "gettext('Hello');");
+
+  const extractor = new MessageExtractor([file], {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+    omitHeader: true,
+  });
+
+  const potFile = await extractor.createPotFile(dir.path);
+  const content = await fs.readFile(potFile, 'utf-8');
+
+  expect(content).not.toContain('Project-Id-Version');
+  expect(content).toContain('msgid "Hello"');
+});
+
 test('po file generation', async () => {
   const root = path.resolve(__dirname, '../../');
   const outputDir = path.resolve(__dirname, 'extraction-tmp');

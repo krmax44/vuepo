@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { getPlural, plurals } from '../locale-list';
+import { getPlural } from '../locale-list';
 
 // adapted from https://github.com/postalsys/gettext/blob/e9091c43801adc57c0ad1934c557eef3a6ed9315/src/plurals.ts
 // (c) 2011-2024 Andris Reinman -- MIT LICENSE

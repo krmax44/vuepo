@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { viteBuild } from './utils';
 import { glob, mkdtempDisposable, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { LocalizedTranslationTree } from '../types';
+import type { LocalizedTranslationTree } from '../../types';
 
 test('prod', async () => {
   await using dir = await mkdtempDisposable(path.join(__dirname, 'vite-'));
