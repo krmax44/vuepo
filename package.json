@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@babel/types": "^8.1.5",
-    "@oxc-project/types": "^0.161.0",
+    "@oxc-project/types": "^0.162.0",
     "@playwright/test": "^1.65.2",
     "@types/gettext-parser": "^9.0.0",
     "@types/node": "^26.6.11",
@@ -50,7 +50,7 @@
     "@vue/compiler-core": "^3.5.47",
     "gettext-parser": "^10.0.0",
     "gtxt-nested-test-project": "^1.1.0",
-    "oxc-parser": "^0.161.0",
+    "oxc-parser": "^0.162.0",
     "playwright": "^1.65.2",
     "rolldown": "^1.4.0",
     "tsdown": "^0.23.8",
