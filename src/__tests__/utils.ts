@@ -16,10 +16,11 @@ export async function checkPoFile(source: string, snapshot: string, locale: stri
   await expect(content).toMatchFileSnapshot(snapshot);
 }
 
-async function viteConfig(outDir?: string): Promise<InlineConfig> {
+async function viteConfig(outDir?: string, root?: string): Promise<InlineConfig> {
   const config = (await import('./project/vite.config')).default;
   return {
     ...config,
+    root: root ?? config.root,
     build: {
       ...config.build,
       outDir,
@@ -28,7 +29,7 @@ async function viteConfig(outDir?: string): Promise<InlineConfig> {
       vue(),
       vuepoVite({
         dependencies: [{ package: /gtxt-nested-test-project/, localeDir: 'src/locale' }],
-        config: config.root,
+        config: root ?? config.root,
       }),
     ],
     configFile: false,
@@ -45,8 +46,8 @@ export async function vitePreview(outDir: string) {
   return await preview(config);
 }
 
-export async function viteDev() {
-  const config = await viteConfig();
+export async function viteDev(root?: string) {
+  const config = await viteConfig(undefined, root);
   const server = await createServer(config);
   await server.listen();
   return server;

@@ -1,9 +1,8 @@
 import { expect, test } from 'vitest';
-import { viteBuild, viteDev } from './utils';
+import { viteBuild } from './utils';
 import { glob, mkdtempDisposable, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { LocalizedTranslationTree } from '../types';
-import type { AddressInfo } from 'node:net';
 
 test('prod', async () => {
   await using dir = await mkdtempDisposable(path.join(__dirname, 'vite-'));
@@ -54,29 +53,4 @@ test('prod', async () => {
   }
 
   await expect(translationsByFile).toMatchFileSnapshot('__snapshots__/vite/prod.json');
-});
-
-test('dev', async () => {
-  const server = await viteDev();
-  const { port } = server.httpServer!.address() as AddressInfo;
-  const locales = ['de', 'en', 'fr'];
-
-  const base = `http://localhost:${port}`;
-
-  for (const entry of ['vue.html', 'js.html', './src/js.ts', './src/vue.ts']) {
-    // warm up vite
-    await fetch(new URL(entry, base));
-  }
-
-  const translations: LocalizedTranslationTree = {};
-
-  for (const locale of locales) {
-    const response = await fetch(new URL(`/@translations/?locale=${locale}`, base));
-    const data = await response.json();
-    translations[locale] = data;
-  }
-
-  await expect(translations).toMatchFileSnapshot('__snapshots__/vite/dev.json');
-
-  await server.close();
 });
