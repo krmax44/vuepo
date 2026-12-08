@@ -56,6 +56,52 @@ msgstr "Hallo"
 msgid "World"
 msgstr "Welt"
 
+#: src/__tests__/fixtures/js/member.js:2
+msgid "Member gettext"
+msgstr ""
+
+#: src/__tests__/fixtures/js/member.js:3
+msgctxt "member context"
+msgid "Member pgettext"
+msgstr ""
+
+#: src/__tests__/fixtures/js/member.js:4
+msgid "Member singular"
+msgid_plural "Member plural"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/js/member.js:5
+msgctxt "member context"
+msgid "Member singular"
+msgid_plural "Member plural"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/js/member.js:11
+msgid "single \"quotes\" and escaped 'quotes'"
+msgstr ""
+
+#: src/__tests__/fixtures/js/member.js:12
+msgid "template literal"
+msgstr ""
+
+#: src/__tests__/fixtures/js/member.js:13
+msgid "unicode ✅ ünïcødé"
+msgstr ""
+
+#: src/__tests__/fixtures/js/member.js:14
+msgid "tagged {0} template"
+msgstr ""
+
+#: src/__tests__/fixtures/js/member.js:15
+msgid "tagged template without interpolation"
+msgstr ""
+
+#: src/__tests__/fixtures/js/member.js:16
+msgid "tagged interpolation {0}"
+msgstr ""
+
 #: src/__tests__/fixtures/js/template.js:2 src/__tests__/fixtures/ts/basic.ts:2
 msgid "Hello {0}"
 msgstr "Hallo {0}"
@@ -97,6 +143,7 @@ msgid "Hello World! This is a test!"
 msgstr "Hallo Welt! Dies ist ein Test!"
 
 #: src/__tests__/fixtures/vue/Basic.vue:10
+#: src/__tests__/fixtures/vue/Everything.vue:27
 msgid "Hello {0}!"
 msgstr "Hallo {0}!"
 
@@ -116,6 +163,115 @@ msgid "Hello World!"
 msgid_plural "Hello Worlds!"
 msgstr[0] "Hallo Welt!"
 msgstr[1] "Hallo Welt aus einer JS Datei!"
+
+#: src/__tests__/fixtures/vue/Everything.vue:4
+msgid "Options API message"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:5
+msgid "Options item"
+msgid_plural "Options items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:6
+msgctxt "options"
+msgid "Options context"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:7
+msgctxt "options"
+msgid "Options item"
+msgid_plural "Options items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:17
+msgid "Alias message"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:18
+msgid "Setup message"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:19
+msgid "Setup item"
+msgid_plural "Setup items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:20
+msgctxt "setup"
+msgid "Setup context"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:21
+msgctxt "setup"
+msgid "Setup item"
+msgid_plural "Setup items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:25
+msgid "Prop message"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:26
+msgid "Slot message"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:28
+msgctxt "template"
+msgid "Context prop message"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:29
+msgid "Singular prop"
+msgid_plural "Plural prop"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:30
+msgctxt "template"
+msgid "Singular prop"
+msgid_plural "Plural prop"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:31
+msgid "Singular slot"
+msgid_plural "Plural slot"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:35
+msgctxt "template"
+msgid "Contextual slot"
+msgid_plural "Contextual plural slot"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:40
+msgid "Template gettext"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:41
+msgctxt "template"
+msgid "Template pgettext"
+msgstr ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:42
+msgid "Template item"
+msgid_plural "Template items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/__tests__/fixtures/vue/Everything.vue:43
+msgctxt "template"
+msgid "Template item"
+msgid_plural "Template items"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/__tests__/fixtures/vue/Interpolation.vue:2
 msgid "Hello {0} World"

@@ -1,0 +1,7 @@
+[
+  {
+    "file": "fixtures/vue/Everything.vue",
+    "line": 39,
+    "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+  },
+]

@@ -1,0 +1,185 @@
+[
+  {
+    "args": [
+      "Options API message",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 4,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "Options item",
+      "Options items",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 5,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "options",
+      "Options context",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 6,
+    "method": "pgettext",
+  },
+  {
+    "args": [
+      "options",
+      "Options item",
+      "Options items",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 7,
+    "method": "npgettext",
+  },
+  {
+    "args": [
+      "Setup message",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 18,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "Setup item",
+      "Setup items",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 19,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "setup",
+      "Setup context",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 20,
+    "method": "pgettext",
+  },
+  {
+    "args": [
+      "setup",
+      "Setup item",
+      "Setup items",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 21,
+    "method": "npgettext",
+  },
+  {
+    "args": [
+      "Prop message",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 25,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "Slot message",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 26,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "Hello {0}!",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 27,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "template",
+      "Context prop message",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 28,
+    "method": "pgettext",
+  },
+  {
+    "args": [
+      "Singular prop",
+      "Plural prop",
+      1,
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 29,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "template",
+      "Singular prop",
+      "Plural prop",
+      1,
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 30,
+    "method": "npgettext",
+  },
+  {
+    "args": [
+      "Singular slot",
+      "Plural slot",
+      1,
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 31,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "template",
+      "Contextual slot",
+      "Contextual plural slot",
+      1,
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 35,
+    "method": "npgettext",
+  },
+  {
+    "args": [
+      "Template gettext",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 40,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "template",
+      "Template pgettext",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 41,
+    "method": "pgettext",
+  },
+  {
+    "args": [
+      "Template item",
+      "Template items",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 42,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "template",
+      "Template item",
+      "Template items",
+    ],
+    "file": "fixtures/vue/Everything.vue",
+    "line": 43,
+    "method": "npgettext",
+  },
+]

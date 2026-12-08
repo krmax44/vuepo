@@ -12,45 +12,49 @@ test('prod', async () => {
 
   const cwd = path.join(outDir);
   const files = glob('assets/*.js', { cwd });
-  const filesWithVuepo = ['assets/js-', 'assets/vue-'];
 
-  const regex = /^import.*?;await window.__vuepo_vite.register\((.*?)\);/;
+  const regex = /await window\.__vuepo_vite\.register\((.*?)\);/;
 
   const manifest = JSON.parse(
     await readFile(path.join(outDir, '.vite', 'translations.json'), 'utf-8'),
-  );
+  ) as Record<string, Record<string, string>>;
 
-  const translationsByFile: Record<string, LocalizedTranslationTree> = {};
+  const translationsByChunk: Record<string, LocalizedTranslationTree> = {};
 
-  for await (const file of files) {
+  for (const file of Object.keys(manifest).sort()) {
     const code = await readFile(path.join(cwd, file), 'utf-8');
     const match = regex.exec(code);
-    const prefix = filesWithVuepo.find((m) => file.startsWith(m));
 
-    if (prefix) {
-      // check that register call is correct
-      expect(match).toBeTruthy();
-      // oxlint-disable-next-line no-eval
-      const register = eval(`(${match![1]})`);
-      const locales = Object.keys(register);
-      expect(locales).toEqual(['de', 'fr']);
+    // every chunk that has translations registers them
+    expect(match, `Expected ${file} to register translations`).toBeTruthy();
 
-      // check that files are in manifest
-      expect(manifest[file]).toEqual(register);
+    // oxlint-disable-next-line no-eval
+    const register = eval(`(${match![1]})`);
+    expect(Object.keys(register)).toEqual(['de', 'fr']);
 
-      translationsByFile[prefix] = {};
+    // check that files are in the manifest
+    expect(manifest[file]).toEqual(register);
 
-      for (const [locale, translationFile] of Object.entries(register)) {
-        translationsByFile[prefix][locale] = JSON.parse(
-          await readFile(path.join(cwd, translationFile as string), 'utf-8'),
-        );
-      }
-    } else {
-      // make sure there is no register call for chunks without translations
-      expect(match).toBeNull();
-      expect(code).not.toContain('__vuepo_vite.register');
+    const chunkName = path.basename(file).replace(/-[^.]+\.js$/, '');
+    translationsByChunk[chunkName] = {};
+
+    for (const [locale, translationFile] of Object.entries(register)) {
+      translationsByChunk[chunkName][locale] = JSON.parse(
+        await readFile(path.join(cwd, translationFile as string), 'utf-8'),
+      );
     }
   }
 
-  await expect(translationsByFile).toMatchFileSnapshot('__snapshots__/vite/prod.json');
+  expect(Object.keys(translationsByChunk).sort()).toEqual(['Lazy', 'js', 'vue']);
+
+  for await (const file of files) {
+    if (file in manifest) continue;
+
+    // make sure there is no register call for chunks without translations
+    const code = await readFile(path.join(cwd, file), 'utf-8');
+    expect(regex.exec(code)).toBeNull();
+    expect(code).not.toContain('__vuepo_vite.register');
+  }
+
+  await expect(translationsByChunk).toMatchFileSnapshot('__snapshots__/vite/prod.json');
 });

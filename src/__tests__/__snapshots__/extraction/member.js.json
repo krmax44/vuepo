@@ -1,0 +1,86 @@
+[
+  {
+    "args": [
+      "Member gettext",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 2,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "member context",
+      "Member pgettext",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 3,
+    "method": "pgettext",
+  },
+  {
+    "args": [
+      "Member singular",
+      "Member plural",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 4,
+    "method": "ngettext",
+  },
+  {
+    "args": [
+      "member context",
+      "Member singular",
+      "Member plural",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 5,
+    "method": "npgettext",
+  },
+  {
+    "args": [
+      "single "quotes" and escaped 'quotes'",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 11,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "template literal",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 12,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "unicode ✅ ünïcødé",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 13,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "tagged {0} template",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 14,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "tagged template without interpolation",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 15,
+    "method": "gettext",
+  },
+  {
+    "args": [
+      "tagged interpolation {0}",
+    ],
+    "file": "fixtures/js/member.js",
+    "line": 16,
+    "method": "gettext",
+  },
+]

@@ -8,6 +8,11 @@
   ],
   [
     {
+      "file": "src/__tests__/fixtures/vue/Everything.vue",
+      "line": 39,
+      "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+    },
+    {
       "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
       "line": 2,
       "message": "Bad call to gettext",
@@ -18,9 +23,124 @@
       "message": "Bad call to pgettext",
     },
     {
-      "file": "src/__tests__/fixtures/vue/WarningBadComponentArgs.vue",
-      "line": 2,
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 4,
+      "message": "Bad call to pgettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 5,
       "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 6,
+      "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 7,
+      "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 8,
+      "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 9,
+      "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 10,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/vue/WarningBadArgs.vue",
+      "line": 11,
+      "message": "Bad call to ngettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 2,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 3,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 4,
+      "message": "Bad call to ngettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 5,
+      "message": "Bad call to ngettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 6,
+      "message": "Bad call to ngettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 7,
+      "message": "Bad call to pgettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 8,
+      "message": "Bad call to pgettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 9,
+      "message": "Bad call to npgettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 10,
+      "message": "Bad call to npgettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 13,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 14,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 15,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 16,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 17,
+      "message": "Bad call to gettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 18,
+      "message": "Bad call to ngettext",
+    },
+    {
+      "file": "src/__tests__/fixtures/js/warnings.js",
+      "line": 19,
+      "message": "Bad call to gettext",
     },
   ],
 ]

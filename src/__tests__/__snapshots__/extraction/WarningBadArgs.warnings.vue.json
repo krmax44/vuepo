@@ -1,0 +1,52 @@
+[
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 2,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 3,
+    "message": "Bad call to pgettext",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 4,
+    "message": "Bad call to pgettext",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 5,
+    "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 6,
+    "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 7,
+    "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 8,
+    "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 9,
+    "message": "<Translate> was provided with no message. Make sure to not use prop bindings.",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 10,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/vue/WarningBadArgs.vue",
+    "line": 11,
+    "message": "Bad call to ngettext",
+  },
+]

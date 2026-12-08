@@ -1,9 +1,43 @@
 {
-  "assets/js-": {
+  "Lazy": {
+    "de": {
+      "": {
+        "Lazy loaded message": [
+          "Nachricht aus dem Lazy-Chunk",
+        ],
+      },
+    },
+    "fr": {
+      "": {
+        "Lazy loaded message": [
+          "Message chargé paresseusement",
+        ],
+      },
+    },
+  },
+  "js": {
     "de": {
       "": {
         "Hello from down there!": [
           "Hallo von da unten!",
+        ],
+        "Hello {0}!": [
+          "Hallo {0}!",
+        ],
+        "apple": [
+          "Apfel",
+          "Äpfel",
+        ],
+      },
+      "cart": {
+        "apple": [
+          "Apfel",
+          "Äpfel",
+        ],
+      },
+      "menu": {
+        "Open": [
+          "Öffnen",
         ],
       },
     },
@@ -12,27 +46,104 @@
         "Hello from down there!": [
           "Salut de là-bas!",
         ],
+        "Hello {0}!": [
+          "Bonjour {0}!",
+        ],
+        "apple": [
+          "pomme",
+          "million de pommes",
+          "pommes",
+        ],
+      },
+      "cart": {
+        "apple": [
+          "pomme",
+          "million de pommes",
+          "pommes",
+        ],
+      },
+      "menu": {
+        "Open": [
+          "Ouvrir",
+        ],
       },
     },
   },
-  "assets/vue-": {
+  "vue": {
     "de": {
       "": {
         "Hello {0}!": [
           "Hallo {0}!",
         ],
         "Hello{0} World!": [
-          "Hallo{0} World!",
+          "Hallo{0} Welt!",
+        ],
+        "One file": [
+          "Eine Datei",
+          "Viele Dateien",
+        ],
+        "Prop based message": [
+          "Nachricht über Prop",
+        ],
+        "{0} item": [
+          "{0} Stück",
+          "{0} Stücke",
+        ],
+      },
+      "cart": {
+        "{0} apple": [
+          "{0} Apfel",
+          "{0} Äpfel",
+        ],
+      },
+      "greeting": {
+        "Hello": [
+          "Hallo",
+        ],
+      },
+      "page": {
+        "Hello from a context!": [
+          "Hallo aus einem Kontext!",
         ],
       },
     },
     "fr": {
       "": {
-        "Hello World!": [
-          "Bonjour tout le monde!",
-        ],
         "Hello {0}!": [
           "Bonjour {0}!",
+        ],
+        "Hello{0} World!": [
+          "Bonjour{0} le monde!",
+        ],
+        "One file": [
+          "Un fichier",
+          "Un million de fichiers",
+          "Beaucoup de fichiers",
+        ],
+        "Prop based message": [
+          "Message via prop",
+        ],
+        "{0} item": [
+          "{0} article",
+          "{0} million d'articles",
+          "{0} articles",
+        ],
+      },
+      "cart": {
+        "{0} apple": [
+          "{0} pomme",
+          "{0} million de pommes",
+          "{0} pommes",
+        ],
+      },
+      "greeting": {
+        "Hello": [
+          "Bonjour",
+        ],
+      },
+      "page": {
+        "Hello from a context!": [
+          "Bonjour depuis un contexte!",
         ],
       },
     },

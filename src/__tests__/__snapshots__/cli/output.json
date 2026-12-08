@@ -4,64 +4,298 @@
       "Found warnings in the following files:",
     ],
     [
+      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/Everything.vue:39",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:5",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:6",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:7",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:8",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:9",
+    ],
+    [
       "  Bad call to gettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:2",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:3",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:13",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:14",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:15",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:16",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:17",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:19",
     ],
     [
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:2",
     ],
     [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:10",
+    ],
+    [
       "  Bad call to pgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:7",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:8",
     ],
     [
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:3",
     ],
     [
-      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:4",
     ],
     [
-      "  - src/__tests__/fixtures/vue/WarningBadComponentArgs.vue:2",
+      "  Bad call to ngettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:4",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:5",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:6",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:18",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:11",
+    ],
+    [
+      "  Bad call to npgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:9",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:10",
     ],
     [
       "Found warnings in the following files:",
     ],
     [
+      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/Everything.vue:39",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:5",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:6",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:7",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:8",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:9",
+    ],
+    [
       "  Bad call to gettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:2",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:3",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:13",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:14",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:15",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:16",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:17",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:19",
     ],
     [
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:2",
     ],
     [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:10",
+    ],
+    [
       "  Bad call to pgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:7",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:8",
     ],
     [
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:3",
     ],
     [
-      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:4",
     ],
     [
-      "  - src/__tests__/fixtures/vue/WarningBadComponentArgs.vue:2",
+      "  Bad call to ngettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:4",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:5",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:6",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:18",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:11",
+    ],
+    [
+      "  Bad call to npgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:9",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:10",
     ],
     [
       "Found warnings in the following files:",
     ],
     [
+      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/Everything.vue:39",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:5",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:6",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:7",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:8",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:9",
+    ],
+    [
       "  Bad call to gettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:2",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:3",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:13",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:14",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:15",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:16",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:17",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:19",
     ],
     [
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:2",
     ],
     [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:10",
+    ],
+    [
       "  Bad call to pgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:7",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:8",
     ],
     [
       "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:3",
     ],
     [
-      "  <Translate> was provided with no message. Make sure to not use prop bindings.:",
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:4",
     ],
     [
-      "  - src/__tests__/fixtures/vue/WarningBadComponentArgs.vue:2",
+      "  Bad call to ngettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:4",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:5",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:6",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:18",
+    ],
+    [
+      "  - src/__tests__/fixtures/vue/WarningBadArgs.vue:11",
+    ],
+    [
+      "  Bad call to npgettext:",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:9",
+    ],
+    [
+      "  - src/__tests__/fixtures/js/warnings.js:10",
     ],
   ],
   [

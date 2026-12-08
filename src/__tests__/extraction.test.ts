@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { expect, onTestFinished, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { MessageExtractor } from '../extract';
 import { cp, glob, mkdtempDisposable, rm } from 'node:fs/promises';
 import { extractVue } from '../extract/vue-sfc';
@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import { extractOxc } from '../extract/oxc';
 import { checkPoFile } from './utils';
 
-const TRANSLATION_CALLS = 35; // the number of calls to gettext/pgettext etc. within the fixtures
+const TRANSLATION_CALLS = 66; // the number of calls to gettext/pgettext etc. within the fixtures
 
 test('vue sfc parser', async () => {
   for await (const file of fs.glob('./fixtures/vue/*.vue', {
@@ -27,12 +27,19 @@ test('vue sfc parser', async () => {
     if (file.includes('Error')) {
       expect(fn).toThrow();
     } else {
-      const { gettextCalls } = fn();
+      const { gettextCalls, warnings } = fn();
 
       await expect(gettextCalls).toMatchFileSnapshot(
         path.join('__snapshots__', 'extraction', name + '.vue.json'),
         file,
       );
+
+      if (warnings.length) {
+        await expect(warnings).toMatchFileSnapshot(
+          path.join('__snapshots__', 'extraction', name + '.warnings.vue.json'),
+          file,
+        );
+      }
     }
   }
 });
@@ -44,7 +51,7 @@ test('oxc parser', async () => {
     const src = await fs.readFile(path.join(__dirname, file), 'utf-8');
     const { base } = path.parse(file);
 
-    const { gettextCalls } = extractOxc(file, src, {
+    const { gettextCalls, warnings } = extractOxc(file, src, {
       gettext: ['gettext'],
       ngettext: ['ngettext'],
       npgettext: ['npgettext'],
@@ -55,6 +62,13 @@ test('oxc parser', async () => {
       path.join('__snapshots__', 'extraction', base + '.json'),
       file,
     );
+
+    if (warnings.length) {
+      await expect(warnings).toMatchFileSnapshot(
+        path.join('__snapshots__', 'extraction', base + '.warnings.json'),
+        file,
+      );
+    }
   }
 });
 
@@ -235,4 +249,83 @@ test('po file generation', async () => {
 
   await cp(translated, de);
   await extract('__snapshots__/translated.po'); // update po
+});
+
+test('resets warnings and errors between extraction runs', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-reset-'));
+
+  const warningFile = path.join(dir.path, 'warning.js');
+  const brokenFile = path.join(dir.path, 'broken.vue');
+
+  await fs.writeFile(warningFile, 'gettext(42);');
+  await fs.writeFile(brokenFile, '<te');
+
+  const extractor = new MessageExtractor([warningFile, brokenFile], {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+  });
+
+  for (let i = 0; i < 2; i++) {
+    await expect(Array.fromAsync(extractor.getGettextCalls())).resolves.toEqual([]);
+    expect(extractor.warnings).toEqual([
+      { message: 'Bad call to gettext', file: warningFile, line: 1 },
+    ]);
+    expect(extractor.errors).toEqual([{ message: 'Invalid Vue file', file: brokenFile, line: 1 }]);
+  }
+});
+
+test('pot header reflects the local timezone offset', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-timezone-'));
+  const file = path.join(dir.path, 'source.js');
+
+  await fs.writeFile(file, "gettext('Hello');");
+
+  const extractor = new MessageExtractor([file], {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+  });
+
+  const originalTZ = process.env.TZ;
+
+  vi.useFakeTimers();
+
+  try {
+    vi.setSystemTime(new Date('2024-07-04T12:00:00Z'));
+
+    process.env.TZ = 'America/New_York';
+    const west = await fs.readFile(await extractor.createPotFile(dir.path), 'utf-8');
+    expect(west).toContain('"POT-Creation-Date: 2024-07-04 08:00-0400\\n"');
+
+    process.env.TZ = 'Europe/Berlin';
+    const east = await fs.readFile(await extractor.createPotFile(dir.path), 'utf-8');
+    expect(east).toContain('"POT-Creation-Date: 2024-07-04 14:00+0200\\n"');
+  } finally {
+    vi.useRealTimers();
+
+    if (originalTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTZ;
+  }
+});
+
+test('uses a custom locale output path', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-output-path-'));
+  const file = path.join(dir.path, 'source.js');
+
+  await fs.writeFile(file, "gettext('Hello');");
+
+  const extractor = new MessageExtractor([file], {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+    outputDir: '.',
+    formatOutputPath: (locale) => path.join('translations', `${locale}.po`),
+  });
+
+  await extractor.updateMessages();
+
+  const poFile = path.join(dir.path, 'translations', 'de.po');
+  await expect(fs.access(poFile)).resolves.toBeUndefined();
+  await expect(fs.readFile(poFile, 'utf-8')).resolves.toContain('msgid "Hello"');
 });

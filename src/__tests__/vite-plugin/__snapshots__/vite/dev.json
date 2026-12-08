@@ -8,21 +8,112 @@
         "Hallo {0}!",
       ],
       "Hello{0} World!": [
-        "Hallo{0} World!",
+        "Hallo{0} Welt!",
+      ],
+      "Lazy loaded message": [
+        "Nachricht aus dem Lazy-Chunk",
+      ],
+      "One file": [
+        "Eine Datei",
+        "Viele Dateien",
+      ],
+      "Prop based message": [
+        "Nachricht über Prop",
+      ],
+      "apple": [
+        "Apfel",
+        "Äpfel",
+      ],
+      "{0} item": [
+        "{0} Stück",
+        "{0} Stücke",
+      ],
+    },
+    "cart": {
+      "apple": [
+        "Apfel",
+        "Äpfel",
+      ],
+      "{0} apple": [
+        "{0} Apfel",
+        "{0} Äpfel",
+      ],
+    },
+    "greeting": {
+      "Hello": [
+        "Hallo",
+      ],
+    },
+    "menu": {
+      "Open": [
+        "Öffnen",
+      ],
+    },
+    "page": {
+      "Hello from a context!": [
+        "Hallo aus einem Kontext!",
       ],
     },
   },
   "en": {},
   "fr": {
     "": {
-      "Hello World!": [
-        "Bonjour tout le monde!",
-      ],
       "Hello from down there!": [
         "Salut de là-bas!",
       ],
       "Hello {0}!": [
         "Bonjour {0}!",
+      ],
+      "Hello{0} World!": [
+        "Bonjour{0} le monde!",
+      ],
+      "Lazy loaded message": [
+        "Message chargé paresseusement",
+      ],
+      "One file": [
+        "Un fichier",
+        "Un million de fichiers",
+        "Beaucoup de fichiers",
+      ],
+      "Prop based message": [
+        "Message via prop",
+      ],
+      "apple": [
+        "pomme",
+        "million de pommes",
+        "pommes",
+      ],
+      "{0} item": [
+        "{0} article",
+        "{0} million d'articles",
+        "{0} articles",
+      ],
+    },
+    "cart": {
+      "apple": [
+        "pomme",
+        "million de pommes",
+        "pommes",
+      ],
+      "{0} apple": [
+        "{0} pomme",
+        "{0} million de pommes",
+        "{0} pommes",
+      ],
+    },
+    "greeting": {
+      "Hello": [
+        "Bonjour",
+      ],
+    },
+    "menu": {
+      "Open": [
+        "Ouvrir",
+      ],
+    },
+    "page": {
+      "Hello from a context!": [
+        "Bonjour depuis un contexte!",
       ],
     },
   },

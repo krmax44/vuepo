@@ -16,18 +16,68 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/App.vue:14
+#: src/App.vue:15
 msgid "Hello{0} World!"
-msgstr "Hallo{0} World!"
+msgstr "Hallo{0} Welt!"
 
 #: src/App.vue:20
+msgctxt "page"
+msgid "Hello from a context!"
+msgstr "Hallo aus einem Kontext!"
+
+#: src/App.vue:21
+msgid "One file"
+msgid_plural "Many files"
+msgstr[0] "Eine Datei"
+msgstr[1] "Viele Dateien"
+
+#: src/App.vue:25
+msgid "Prop based message"
+msgstr "Nachricht über Prop"
+
+#: src/App.vue:27
+#: src/js.ts:14
 msgid "Hello {0}!"
 msgstr "Hallo {0}!"
 
-#~ msgid "Hello World!"
-#~ msgstr "Hallo Welty!"
+#: src/App.vue:28
+msgid "{0} item"
+msgid_plural "{0} items"
+msgstr[0] "{0} Stück"
+msgstr[1] "{0} Stücke"
 
-#~ msgid "Lorem ipsum"
-#~ msgstr "dolor sit amet"
+#: src/App.vue:29
+msgctxt "greeting"
+msgid "Hello"
+msgstr "Hallo"
+
+#: src/App.vue:30
+msgctxt "cart"
+msgid "{0} apple"
+msgid_plural "{0} apples"
+msgstr[0] "{0} Apfel"
+msgstr[1] "{0} Äpfel"
+
+#: src/Lazy.vue:8
+msgid "Lazy loaded message"
+msgstr "Nachricht aus dem Lazy-Chunk"
+
+#: src/js.ts:15
+msgid "apple"
+msgid_plural "apples"
+msgstr[0] "Apfel"
+msgstr[1] "Äpfel"
+
+#: src/js.ts:16
+msgctxt "menu"
+msgid "Open"
+msgstr "Öffnen"
+
+#: src/js.ts:17
+msgctxt "cart"
+msgid "apple"
+msgid_plural "apples"
+msgstr[0] "Apfel"
+msgstr[1] "Äpfel"

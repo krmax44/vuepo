@@ -1,0 +1,82 @@
+[
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 2,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 3,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 4,
+    "message": "Bad call to ngettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 5,
+    "message": "Bad call to ngettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 6,
+    "message": "Bad call to ngettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 7,
+    "message": "Bad call to pgettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 8,
+    "message": "Bad call to pgettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 9,
+    "message": "Bad call to npgettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 10,
+    "message": "Bad call to npgettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 13,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 14,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 15,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 16,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 17,
+    "message": "Bad call to gettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 18,
+    "message": "Bad call to ngettext",
+  },
+  {
+    "file": "fixtures/js/warnings.js",
+    "line": 19,
+    "message": "Bad call to gettext",
+  },
+]
