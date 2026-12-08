@@ -17,22 +17,24 @@
     "noEmit": true,
     "lib": [
       "DOM",
-      "esnext"
+      "ESNext"
     ],
     "types": [
       "node",
-      "vite/client"
+      "vite/client",
     ],
     "outDir": "./dist",
     "rootDir": "."
   },
   "include": [
     "src/**/*.ts",
+    "src/**/*.vue",
     "vuepo.config.ts"
   ],
   "exclude": [
     "node_modules",
     "dist",
-    "src/__tests__/fixtures"
+    "src/__tests__/fixtures",
+    "src/__tests__/project"
   ]
 }

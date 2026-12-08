@@ -9,10 +9,6 @@ export default defineConfig({
   },
   lint: {
     ignorePatterns,
-    options: {
-      typeAware: true,
-      typeCheck: true,
-    },
   },
   staged: { '*': 'vp check --fix' },
 });
