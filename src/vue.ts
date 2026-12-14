@@ -15,12 +15,12 @@ import { t, type Vuepo } from '.';
 
 const injectionKey = Symbol('vuepo-vue') as InjectionKey<Vuepo>;
 
-export function createVuepo(vuepo: Vuepo): Plugin {
-  return (app) => {
-    app.provide('vuepo', vuepo);
+export const createVuepo: Plugin<[Vuepo]> = {
+  install: (app, vuepo) => {
+    app.provide('__vuepo', vuepo);
     app.provide(injectionKey, vuepo);
-  };
-}
+  },
+};
 
 type VuepoFunctions = GettextFunction | 'getMessage';
 
