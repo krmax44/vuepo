@@ -25,6 +25,11 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Pro
     name: 'vite-gettext',
     enforce: 'post',
 
+    buildStart() {
+      // @ts-expect-error vite and rolldown PluginContext type confusion
+      handler ??= new VuepoVite(pluginOptions, vuepoConfig, config, server, this);
+    },
+
     resolveId: {
       filter: { id: /^virtual:vuepo-vite-config$/ },
       handler() {
@@ -49,19 +54,14 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Pro
       },
     },
 
-    buildStart() {
-      // @ts-expect-error vite and rolldown PluginContext type confusion
-      handler ??= new VuepoVite(pluginOptions, vuepoConfig, config, server, this);
-    },
-
     configureServer(_server) {
       server = _server;
 
       server.middlewares.use(async (req, res, next) => {
         if (req.url?.startsWith('/@translations/')) {
-          const url = new URL(`http://localhost${req.url}`);
-          const localeName = url.searchParams.get('locale')!;
-          const locale = vuepoConfig.locales.find((l) => l.name === localeName);
+          const url = new URL(req.url, 'http://localhost');
+          const localeId = url.searchParams.get('locale');
+          const locale = vuepoConfig.locales.find((l) => l.name === localeId);
 
           if (!locale) {
             res.statusCode = 404;
