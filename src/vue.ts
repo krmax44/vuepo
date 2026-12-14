@@ -222,3 +222,5 @@ export const translateMixin: ComponentOptionsMixin = {
     this.vuepoUnregisters.forEach((unregister: any) => unregister());
   },
 };
+
+export { t };
