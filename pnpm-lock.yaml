@@ -197,6 +197,9 @@ importers:
       cosmiconfig:
         specifier: ^10.0.1
         version: 10.0.1
+      gettext-parser:
+        specifier: ^10.0.1
+        version: 10.0.1
       lru-cache:
         specifier: ^11.6.0
         version: 11.6.0
@@ -240,9 +243,6 @@ importers:
       '@vuepo/nested-test-project':
         specifier: github:krmax44/vuepo-nested-test-project
         version: https://codeload.github.com/krmax44/vuepo-nested-test-project/tar.gz/bfb36a100a2b800e97031176673af219349f89d9
-      gettext-parser:
-        specifier: ^10.0.0
-        version: 10.0.0
       oxc-parser:
         specifier: ^0.162.0
         version: 0.162.0
@@ -287,10 +287,6 @@ packages:
 
   '@babel/helper-validator-identifier@7.29.17':
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/helper-validator-identifier@7.29.7':
-    resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-validator-identifier@8.1.5':
@@ -1736,8 +1732,8 @@ packages:
     resolution: {integrity: sha512-X6fBC0pmImC70gvX2zm56go9hx0MyoGVdG0tUCkg/D+Xnh5TJsOZ7iDbOdI3PvmtrDxnu1YdDufpK2QJX1Meqw==}
     engines: {node: '>=20.20.0'}
 
-  gettext-parser@10.0.0:
-    resolution: {integrity: sha512-hELgK4pFrOrqFiUOo4GQ6kFg0ywhlEJXN6R22cgZ1dxzZj9LUXA2NnwmyoUqxLyunm0yrSPwd6fA5bNqjuvmYA==}
+  gettext-parser@10.0.1:
+    resolution: {integrity: sha512-zKSbcqQeprSQ33bsth4yy34oPtlk9RSllfBszzsfqvk+ua4T+/GFQqYmLZUvxcerd5tkY5QBm8dZQLAmhHzrPQ==}
     engines: {node: '>=20'}
 
   h3@2.0.8:
@@ -2323,7 +2319,7 @@ snapshots:
 
   '@babel/code-frame@7.29.7':
     dependencies:
-      '@babel/helper-validator-identifier': 7.29.7
+      '@babel/helper-validator-identifier': 7.29.17
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
@@ -2332,8 +2328,6 @@ snapshots:
   '@babel/helper-string-parser@8.1.5': {}
 
   '@babel/helper-validator-identifier@7.29.17': {}
-
-  '@babel/helper-validator-identifier@7.29.7': {}
 
   '@babel/helper-validator-identifier@8.1.5': {}
 
@@ -3328,7 +3322,7 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  gettext-parser@10.0.0:
+  gettext-parser@10.0.1:
     dependencies:
       content-type: 1.0.5
       encoding: 0.1.14

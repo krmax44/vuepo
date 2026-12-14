@@ -1,6 +1,6 @@
 {
   "name": "@vuepo/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Modern gettext implementation with support for JavaScript, TypeScript, Vue and Vite",
   "keywords": [
     "gettext",
@@ -46,6 +46,7 @@
     "@type-cacheable/core": "^14.2.2",
     "@type-cacheable/lru-cache-adapter": "^18.0.3",
     "cosmiconfig": "^10.0.1",
+    "gettext-parser": "^10.0.1",
     "lru-cache": "^11.6.0",
     "oxc-walker": "^1.1.1",
     "zod": "^4.6.7",
@@ -62,7 +63,6 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/compiler-core": "^3.5.47",
     "@vuepo/nested-test-project": "github:krmax44/vuepo-nested-test-project",
-    "gettext-parser": "^10.0.0",
     "oxc-parser": "^0.162.0",
     "playwright": "^1.65.2",
     "rolldown": "^1.4.0",
