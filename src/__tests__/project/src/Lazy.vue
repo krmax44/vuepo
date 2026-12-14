@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useVuepo } from 'vuepo/vue';
+import { useVuepo } from '@vuepo/core/vue';
 
 const { gettext } = useVuepo();
 </script>

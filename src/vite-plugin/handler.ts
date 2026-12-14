@@ -25,7 +25,9 @@ export interface VuepoPluginOptions {
 }
 
 const vuepoClientImports = new Set(
-  ['vuepo', 'vuepo/vue', 'vuepo/vite-client'].map((m) => fileURLToPath(import.meta.resolve(m))),
+  ['@vuepo/core', '@vuepo/core/vue', '@vuepo/core/vite-client'].map((m) =>
+    fileURLToPath(import.meta.resolve(m)),
+  ),
 );
 
 const moduleIdCacheKey = ((args: [string]) => args[0]) as CacheKeyBuilder;

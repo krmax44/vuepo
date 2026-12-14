@@ -19,8 +19,8 @@ const injectionKey = Symbol('vuepo-vue') as InjectionKey<Vuepo>;
  * Register Vuepo globally to the app.
  * @example
  * ```js
- * import { vuepo } from 'vuepo/vite-client';
- * import { createVuepo } from 'vuepo/vue';
+ * import { vuepo } from '@vuepo/core/vite-client';
+ * import { createVuepo } from '@vuepo/core/vue';
  *
  * createApp(App).use(createVuepo, vuepo).mount('#app');
  * ```
@@ -45,7 +45,7 @@ function translationRef() {
  * @param _vuepo Vuepo instance. Uses global instance by default.
  * @example
  * ```ts
- * import { useVuepo } from 'vuepo/vue';
+ * import { useVuepo } from '@vuepo/core/vue';
  * const { gettext, ngettext, npgettext, pgettext, setLocale, currentLocale, t } = useVuepo();
  * ```
  */

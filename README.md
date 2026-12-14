@@ -21,7 +21,7 @@ Create a new Vite project and add `vuepo`:
 
 ```sh
 npm create vite@latest
-npm install vuepo
+npm install @vuepo/core
 ```
 
 In your project root, create a config file for vuepo containing the locales of your app, and the locale used in your app's source (English in this example):
@@ -29,7 +29,7 @@ In your project root, create a config file for vuepo containing the locales of y
 ```ts
 // vuepo.config.ts
 
-import { defineConfig } from 'vuepo/config';
+import { defineConfig } from '@vuepo/core/config';
 
 export default defineConfig({
   locales: ['en', 'de'],
@@ -50,7 +50,7 @@ export default defineConfig({
 Then, start using vuepo in your app:
 
 ```js
-import { vuepo } from 'vuepo/vite-client';
+import { vuepo } from '@vuepo/core/vite-client';
 
 await vuepo.setLocale('de');
 
@@ -66,8 +66,8 @@ or, using Vue components:
 // main.ts
 import { createApp } from 'vue';
 import App from './App.vue';
-import { vuepo } from 'vuepo/vite-client';
-import { createVuepo } from 'vuepo/vue';
+import { vuepo } from '@vuepo/core/vite-client';
+import { createVuepo } from '@vuepo/core/vue';
 
 await vuepo.setLocale('en');
 
@@ -76,7 +76,7 @@ createApp(App).use(createVuepo, vuepo).mount('#app');
 
 ```vue
 <script setup>
-import { useVuepo, Translate } from 'vuepo/vue';
+import { useVuepo, Translate } from '@vuepo/core/vue';
 
 const { _, ngettext, t, setLocale } = useVuepo();
 const n = 3;

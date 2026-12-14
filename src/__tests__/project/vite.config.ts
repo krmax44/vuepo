@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import vuepo from 'vuepo/vite-plugin';
+import vuepo from '@vuepo/core/vite-plugin';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,7 +15,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      'vuepo/vite-client': import.meta.resolve('vuepo/vite-client'),
+      '@vuepo/core/vite-client': import.meta.resolve('@vuepo/core/vite-client'),
     },
   },
   build: {
@@ -31,7 +31,7 @@ export default defineConfig({
   plugins: [
     vue(),
     vuepo({
-      dependencies: [{ package: /gtxt-nested-test-project/, localeDir: 'src/locale' }],
+      dependencies: [{ package: '@vuepo/nested-test-project', localeDir: 'src/locale' }],
       config: path.join(__dirname),
     }),
   ],

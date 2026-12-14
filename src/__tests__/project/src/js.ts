@@ -1,6 +1,6 @@
-import { vuepo } from 'vuepo/vite-client';
+import { vuepo } from '@vuepo/core/vite-client';
 // @ts-expect-error
-import { foo } from 'gtxt-nested-test-project/foo';
+import { foo } from '@vuepo/nested-test-project/foo';
 
 await vuepo.setLocale('de');
 

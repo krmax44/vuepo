@@ -8,7 +8,7 @@ import type { ModuleNode, ResolvedConfig, ViteDevServer } from 'vite';
 import { extractionOptionsSchema } from '../../config';
 import { VuepoVite, type VuepoPluginOptions } from '../../vite-plugin/handler';
 
-const clientModule = fileURLToPath(import.meta.resolve('vuepo/vite-client'));
+const clientModule = fileURLToPath(import.meta.resolve('@vuepo/core/vite-client'));
 
 function createHandler(
   options: {

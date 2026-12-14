@@ -17,7 +17,7 @@ async function viteConfig(outDir?: string, root?: string): Promise<InlineConfig>
     plugins: [
       vue(),
       vuepoVite({
-        dependencies: [{ package: /gtxt-nested-test-project/, localeDir: 'src/locale' }],
+        dependencies: [{ package: '@vuepo/nested-test-project', localeDir: 'src/locale' }],
         config: root ?? config.root,
       }),
     ],

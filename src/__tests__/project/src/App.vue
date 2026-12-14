@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { defineAsyncComponent, ref } from 'vue';
-import { Translate, useVuepo } from 'vuepo/vue';
+import { Translate, useVuepo } from '@vuepo/core/vue';
 
 const { gettext, ngettext, npgettext, pgettext, setLocale, t } = useVuepo();
 

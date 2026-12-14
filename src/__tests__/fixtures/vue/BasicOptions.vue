@@ -1,5 +1,5 @@
 <script>
-import { translateMixin } from 'vuepo/vue';
+import { translateMixin } from '@vuepo/core/vue';
 
 export default {
   mixins: [translateMixin],

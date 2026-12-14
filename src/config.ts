@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { name } from '../package.json';
 import { gettextFunctionsSchema, localeNameSchema } from './types';
 
 export const extractionOptionsSchema = z.object({
@@ -48,7 +47,7 @@ export function defineConfig(
 
 export async function loadConfig(searchFrom?: string): Promise<ExtractionOptions> {
   const { cosmiconfig } = await import('cosmiconfig');
-  const explorer = cosmiconfig(name);
+  const explorer = cosmiconfig('vuepo');
   const result = await explorer.search(searchFrom);
 
   if (!result?.config) {

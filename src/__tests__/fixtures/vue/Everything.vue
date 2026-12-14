@@ -10,7 +10,7 @@ export default {
 </script>
 
 <script setup>
-import { useVuepo } from 'vuepo/vue';
+import { useVuepo } from '@vuepo/core/vue';
 
 const { _, gettext, ngettext, npgettext, pgettext } = useVuepo();
 
