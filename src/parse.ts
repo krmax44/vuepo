@@ -19,8 +19,8 @@ export class VuepoParser {
     let data;
     try {
       data = await readFile(file, 'utf-8');
-    } catch {
-      throw new Error(`Could not open po file for locale "${locale.name}"`);
+    } catch (e) {
+      throw new Error(`Could not open po file for locale "${locale.name}"`, { cause: e });
     }
 
     const parsed = po.parse(data);

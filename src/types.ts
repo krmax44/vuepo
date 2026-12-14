@@ -53,6 +53,7 @@ export type TranslationRequest = {
 };
 
 export const localeSchema = z.object({
+  // TODO: rename to id
   name: z.string().nonempty(),
   nPlurals: z.number().nonnegative(),
   plural: z.function({

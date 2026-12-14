@@ -333,3 +333,165 @@ test('uses a custom locale output path', async () => {
   await expect(fs.access(poFile)).resolves.toBeUndefined();
   await expect(fs.readFile(poFile, 'utf-8')).resolves.toContain('msgid "Hello"');
 });
+
+test('checks that translations are up to date', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-check-'));
+  const file = path.join(dir.path, 'source.js');
+
+  await fs.writeFile(file, "gettext('Hello');");
+
+  const options = {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+    outputDir: 'locale',
+  };
+
+  const extractor = new MessageExtractor([file], options);
+  await extractor.updateMessages();
+
+  const poFile = extractor.getPoFilePath('de');
+
+  await expect(extractor.checkMessages()).resolves.toEqual({
+    changed: [],
+    untranslated: [
+      {
+        file: poFile,
+        locale: 'de',
+        messageId: 'Hello',
+        context: '',
+        message: 'Message is not translated',
+      },
+    ],
+  });
+
+  const translated = (await fs.readFile(poFile, 'utf-8')).replace(
+    'msgid "Hello"\nmsgstr ""',
+    'msgid "Hello"\nmsgstr "Hallo"',
+  );
+  await fs.writeFile(poFile, translated);
+
+  await expect(extractor.checkMessages()).resolves.toEqual({
+    changed: [],
+    untranslated: [],
+  });
+
+  await fs.writeFile(file, "gettext('Hello');\ngettext('Goodbye');");
+
+  const checkExtractor = new MessageExtractor([file], options);
+  const { changed, untranslated } = await checkExtractor.checkMessages();
+
+  expect(untranslated).toEqual([
+    {
+      file: poFile,
+      locale: 'de',
+      messageId: 'Goodbye',
+      context: '',
+      message: 'Missing message in locale',
+    },
+  ]);
+  expect(changed).toEqual([]);
+
+  await fs.writeFile(file, "gettext('Goodbye');");
+
+  const obsoleteExtractor = new MessageExtractor([file], options);
+  const obsolete = await obsoleteExtractor.checkMessages();
+
+  expect(obsolete.changed).toEqual([
+    {
+      file: poFile,
+      locale: 'de',
+      messageId: 'Hello',
+      context: '',
+      message: 'No longer used in source code',
+    },
+  ]);
+  expect(obsolete.untranslated).toEqual([
+    {
+      file: poFile,
+      locale: 'de',
+      messageId: 'Goodbye',
+      context: '',
+      message: 'Missing message in locale',
+    },
+  ]);
+});
+
+test('checks fuzzy translations', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-check-fuzzy-'));
+  const file = path.join(dir.path, 'source.js');
+
+  await fs.writeFile(file, "gettext('Hello');");
+
+  const extractor = new MessageExtractor([file], {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+    outputDir: 'locale',
+  });
+
+  await extractor.updateMessages();
+
+  const poFile = extractor.getPoFilePath('de');
+  const content = (await fs.readFile(poFile, 'utf-8'))
+    .replace('msgid "Hello"\nmsgstr ""', 'msgid "Hello"\nmsgstr "Hallo"')
+    .replace('msgid "Hello"', '#, fuzzy\nmsgid "Hello"');
+
+  await fs.writeFile(poFile, content);
+
+  const { changed, untranslated } = await extractor.checkMessages();
+
+  expect(untranslated).toEqual([]);
+  expect(changed).toEqual([
+    {
+      file: poFile,
+      locale: 'de',
+      messageId: 'Hello',
+      context: '',
+      message: 'Translation is fuzzy',
+    },
+  ]);
+});
+
+test('checks plural messages', async () => {
+  await using dir = await mkdtempDisposable(path.join(__dirname, 'extract-check-plural-'));
+  const file = path.join(dir.path, 'source.js');
+
+  await fs.writeFile(file, "ngettext('One', 'Many', 2);");
+
+  const options = {
+    root: dir.path,
+    locales: ['de'],
+    defaultLocale: 'en',
+    outputDir: 'locale',
+  };
+
+  const extractor = new MessageExtractor([file], options);
+  await extractor.updateMessages();
+
+  const poFile = extractor.getPoFilePath('de');
+  const translated = (await fs.readFile(poFile, 'utf-8'))
+    .replace('msgstr[0] ""', 'msgstr[0] "Eins"')
+    .replace('msgstr[1] ""', 'msgstr[1] "Viele"');
+  await fs.writeFile(poFile, translated);
+
+  await expect(extractor.checkMessages()).resolves.toEqual({
+    changed: [],
+    untranslated: [],
+  });
+
+  await fs.writeFile(file, "ngettext('One', 'Several', 2);");
+
+  const checkExtractor = new MessageExtractor([file], options);
+  const { changed } = await checkExtractor.checkMessages();
+
+  expect(changed).toEqual([
+    {
+      file: poFile,
+      locale: 'de',
+      messageId: 'One',
+      context: '',
+      message: 'Plural message has changed',
+    },
+  ]);
+});

@@ -12,7 +12,7 @@ export class ExtractionError extends Error implements ExtractionException {
     public file: string,
     public line: number,
   ) {
-    super(message);
+    super(`${message} at ${file}:${line}`);
   }
 
   toObject(): ExtractionException {
@@ -24,6 +24,14 @@ export class ExtractionError extends Error implements ExtractionException {
 export type ExtractionResult = {
   gettextCalls: GettextCall[];
   warnings: ExtractionException[];
+};
+
+export type ExtractionIssue = {
+  message: string;
+  file: string;
+  locale: string;
+  messageId: string;
+  context: string;
 };
 
 // extracted from @vue/compiler-core

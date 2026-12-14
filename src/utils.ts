@@ -5,7 +5,7 @@ export function parseReference(s: string): [string, number | undefined] {
   return result?.[1] ? [result[1], parseInt(result[2]!)] : [s, undefined];
 }
 
-export function localeNeedsFile(locale: Locale, defaultLocale?: Locale) {
+export function localeNeedsFile(locale: Locale, defaultLocale?: Locale): boolean {
   return locale.name !== defaultLocale?.name || locale.nPlurals > 2;
 }
 

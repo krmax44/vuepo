@@ -5,42 +5,25 @@ import { extractVue } from './vue-sfc';
 import { extractOxc } from './oxc';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { ExtractionError, type ExtractionException, type ExtractionResult } from './types';
+import {
+  ExtractionError,
+  type ExtractionException,
+  type ExtractionIssue,
+  type ExtractionResult,
+} from './types';
 import {
   extractionOptionsSchema,
   type ExtractionOptions,
   type ExtractionOptionsInput,
 } from '../config';
-import type { CodeTranslation, GettextCall } from '../types';
-import { po, type GetTextTranslationRecord } from 'gettext-parser';
+import type { CodeTranslation, GettextCall, Locale } from '../types';
+import { po, type GetTextTranslation, type GetTextTranslationRecord } from 'gettext-parser';
 import { z } from 'zod';
 import { localeNeedsFile, parseReference } from '../utils';
+import { createHeader } from './utils';
 
-function createHeader() {
-  const date = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-
-  const offsetMinutes = -date.getTimezoneOffset();
-  const sign = offsetMinutes >= 0 ? '+' : '-';
-  const offset = Math.abs(offsetMinutes);
-  const timezone = `${sign}${pad(Math.floor(offset / 60))}${pad(offset % 60)}`;
-
-  const dateStr =
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
-    `${pad(date.getHours())}:${pad(date.getMinutes())}${timezone}`;
-
-  return {
-    'Project-Id-Version': 'PACKAGE VERSION',
-    'Report-Msgid-Bugs-To': '',
-    'POT-Creation-Date': dateStr,
-    'PO-Revision-Date': 'YEAR-MO-DA HO:MI+ZONE',
-    'Last-Translator': 'FULL NAME <EMAIL@ADDRESS>',
-    'Language-Team': 'LANGUAGE <LL@li.org>',
-    'MIME-Version': '1.0',
-    'Content-Type': 'text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding': '8bit',
-    'Plural-Forms': 'nplurals=INTEGER; plural=EXPRESSION;',
-  };
+function isFuzzy(translation: GetTextTranslation) {
+  return translation.comments?.flag?.split('\n').includes('fuzzy') ?? false;
 }
 
 const str = z.string().nonempty();
@@ -63,7 +46,8 @@ async function loggedSpawn(command: string, args: string[], cwd?: string) {
 }
 
 export class MessageExtractor {
-  public locales: Set<string>;
+  public locales: Locale[];
+  public defaultLocale: Locale;
   public options: ExtractionOptions;
   public warnings: ExtractionException[] = [];
   public errors: ExtractionException[] = [];
@@ -73,15 +57,11 @@ export class MessageExtractor {
     options: ExtractionOptionsInput,
   ) {
     this.options = extractionOptionsSchema.parse(options);
-
-    this.locales = new Set(
-      this.options.locales
-        .filter((l) => localeNeedsFile(l, this.options.defaultLocale))
-        .map((l) => l.name),
-    );
+    this.locales = this.options.locales;
+    this.defaultLocale = this.options.defaultLocale;
   }
 
-  async *getGettextCalls() {
+  async *getGettextCalls(): AsyncGenerator<GettextCall, void> {
     this.warnings = [];
     this.errors = [];
 
@@ -123,7 +103,7 @@ export class MessageExtractor {
     }
   }
 
-  async getTranslations() {
+  async getTranslations(): Promise<GetTextTranslationRecord> {
     const translations: GetTextTranslationRecord = {};
 
     for await (const call of this.getGettextCalls()) {
@@ -184,7 +164,7 @@ export class MessageExtractor {
     return translations;
   }
 
-  async createPotFile(tmp: string) {
+  async createPotFile(tmp: string): Promise<string> {
     const file = path.join(tmp, 'messages.pot');
     const translations = await this.getTranslations();
     const data = po.compile({
@@ -198,15 +178,20 @@ export class MessageExtractor {
     return file;
   }
 
-  async createPoFiles(tmp: string) {
+  getPoFilePath(locale: string): string {
+    return path.resolve(
+      this.options.root,
+      this.options.outputDir,
+      this.options.formatOutputPath?.(locale) ?? path.join(locale, 'LC_MESSAGES', 'messages.po'),
+    );
+  }
+
+  async createPoFiles(tmp: string): Promise<void> {
     for (const locale of this.locales) {
+      if (!localeNeedsFile(locale, this.defaultLocale)) continue;
       let poExists;
 
-      const poFile = path.resolve(
-        this.options.root,
-        this.options.outputDir,
-        this.options.formatOutputPath?.(locale) ?? path.join(locale, 'LC_MESSAGES', 'messages.po'),
-      );
+      const poFile = this.getPoFilePath(locale.name);
 
       try {
         await access(poFile);
@@ -224,7 +209,7 @@ export class MessageExtractor {
           '--previous',
           '--backup=none',
           '--lang',
-          locale,
+          locale.name,
           poFile,
           potFile,
         ];
@@ -245,13 +230,96 @@ export class MessageExtractor {
         await loggedSpawn('msgcat', [
           '--sort-by-file',
           '--lang',
-          locale,
+          locale.name,
           potFile,
           '--output',
           poFile,
         ]);
       }
     }
+  }
+
+  async checkMessages() {
+    const changed: ExtractionIssue[] = [];
+    const untranslated: ExtractionIssue[] = [];
+
+    const translations = await this.getTranslations();
+
+    for (const locale of this.locales) {
+      if (!localeNeedsFile(locale, this.defaultLocale)) continue;
+
+      const raise = (cat: ExtractionIssue[], translation: GetTextTranslation, message: string) =>
+        cat.push({
+          file,
+          locale: locale.name,
+          messageId: translation.msgid,
+          context: translation.msgctxt ?? '',
+          message,
+        });
+
+      const file = this.getPoFilePath(locale.name);
+      let data: string;
+
+      try {
+        data = await readFile(file, 'utf-8');
+      } catch (e) {
+        throw new Error(`Could not open po file for locale "${locale.name}"`, { cause: e });
+      }
+
+      const parsed = po.parse(data);
+
+      for (const [context, messages] of Object.entries(parsed.translations)) {
+        for (const [messageId, translation] of Object.entries(messages)) {
+          // The empty msgid entry contains the file headers.
+          if (!messageId) continue;
+
+          const sourceTranslation = translations[context]?.[messageId];
+
+          if (!sourceTranslation) {
+            raise(changed, translation, 'No longer used in source code');
+
+            continue;
+          }
+
+          if (sourceTranslation.msgid_plural !== translation.msgid_plural) {
+            raise(changed, translation, 'Plural message has changed');
+
+            continue;
+          }
+
+          if (isFuzzy(translation)) {
+            raise(changed, translation, 'Translation is fuzzy');
+          }
+
+          const missingPlurals =
+            translation.msgstr.length < (translation.msgid_plural ? locale.nPlurals : 1);
+          if (missingPlurals) {
+            raise(untranslated, translation, 'Message plurals are not translated');
+          }
+
+          if (translation.msgstr.some((message) => !message.trim())) {
+            raise(untranslated, translation, 'Message is not translated');
+          }
+        }
+      }
+
+      // check that all message ids from source are present in locale
+      for (const [context, messages] of Object.entries(translations)) {
+        const sourceKeys = Object.keys(messages);
+        const localeKeys = Object.keys(parsed.translations[context] ?? {});
+        const missingMessageIds = new Set(sourceKeys).difference(new Set(localeKeys));
+
+        for (const missingMessageId of missingMessageIds) {
+          raise(
+            untranslated,
+            translations[context]![missingMessageId]!,
+            'Missing message in locale',
+          );
+        }
+      }
+    }
+
+    return { changed, untranslated };
   }
 
   async updateMessages(): Promise<void> {
@@ -261,6 +329,12 @@ export class MessageExtractor {
       await this.createPoFiles(tmp.path);
     } finally {
       await tmp.remove();
+    }
+  }
+
+  throwOnErrors(): void {
+    if (this.errors.length) {
+      throw new Error('Message extraction failed');
     }
   }
 }

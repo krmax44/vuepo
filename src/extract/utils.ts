@@ -11,7 +11,7 @@ import { ExtractionError } from './types';
 
 type TemplateElement = OxcTemplateElement | BabelTemplateElement;
 
-export function functionByIdentifierMap(functions: GettextFunctions) {
+export function functionByIdentifierMap(functions: GettextFunctions): Map<string, GettextFunction> {
   return new Map(
     Object.entries(functions).flatMap(([fn, ids]) =>
       ids.map((id) => [id, fn as keyof GettextFunctions]),
@@ -102,4 +102,31 @@ export function parseCallExpression(
 
 function raiseError(method: GettextFunction, file: string, line: number): void {
   throw new ExtractionError(`Bad call to ${method}`, file, line);
+}
+
+export function createHeader() {
+  const date = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  const offsetMinutes = -date.getTimezoneOffset();
+  const sign = offsetMinutes >= 0 ? '+' : '-';
+  const offset = Math.abs(offsetMinutes);
+  const timezone = `${sign}${pad(Math.floor(offset / 60))}${pad(offset % 60)}`;
+
+  const dateStr =
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+    `${pad(date.getHours())}:${pad(date.getMinutes())}${timezone}`;
+
+  return {
+    'Project-Id-Version': 'PACKAGE VERSION',
+    'Report-Msgid-Bugs-To': '',
+    'POT-Creation-Date': dateStr,
+    'PO-Revision-Date': 'YEAR-MO-DA HO:MI+ZONE',
+    'Last-Translator': 'FULL NAME <EMAIL@ADDRESS>',
+    'Language-Team': 'LANGUAGE <LL@li.org>',
+    'MIME-Version': '1.0',
+    'Content-Type': 'text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding': '8bit',
+    'Plural-Forms': 'nplurals=INTEGER; plural=EXPRESSION;',
+  };
 }
