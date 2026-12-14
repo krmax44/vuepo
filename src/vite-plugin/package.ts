@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { VuepoParser } from '../parse';
-import type { Locale, PoTranslation, ReferencedPoTranslation } from '../types';
+import type { PoTranslation, ReferencedPoTranslation } from '../types';
 import { localeNeedsFile, parseReference } from '../utils';
 import { Cacheable } from '@type-cacheable/core';
 import { LRUCache } from 'lru-cache';
@@ -24,8 +24,8 @@ export class VuepoPackage {
 
   constructor(
     public dependency: Dependency,
-    public locales: Locale[],
-    public defaultLocale: Locale,
+    public locales: string[],
+    public defaultLocale: string,
   ) {
     this.parser = new VuepoParser(locales, defaultLocale, dependency.localeDir, dependency.root);
   }
@@ -41,7 +41,7 @@ export class VuepoPackage {
   }
 
   @Cacheable({ client })
-  public async getTranslations(locale: Locale, modules: Set<string>): Promise<PoTranslation[]> {
+  public async getTranslations(locale: string, modules: Set<string>): Promise<PoTranslation[]> {
     if (!localeNeedsFile(locale, this.defaultLocale)) return [];
 
     const translations = await this.parser.parseLocale(locale);

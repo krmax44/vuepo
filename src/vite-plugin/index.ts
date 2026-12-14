@@ -3,7 +3,6 @@ import { type VuepoPluginOptions, VuepoVite } from './handler';
 import { RolldownMagicString } from 'rolldown';
 import path from 'node:path';
 import { loadConfig } from '../config';
-import type { Locale } from '../types';
 import { VUEPO_VITE } from '../const';
 import { afterImports } from './utils';
 
@@ -41,15 +40,9 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Pro
       async handler() {
         await handler.mainPackage.getAllTranslations(new Set());
 
-        const serializeLocale = (locale: Locale) => `{
-          name: ${JSON.stringify(locale.name)},
-          nPlurals: ${locale.nPlurals},
-          plural: ${locale.plural.toString()}
-        }`;
-
         return `export default {
-          locales: [${vuepoConfig.locales.map(serializeLocale).join()}],
-          defaultLocale: ${serializeLocale(vuepoConfig.defaultLocale)}
+          locales: ${JSON.stringify(vuepoConfig.locales)},
+          defaultLocale: ${JSON.stringify(vuepoConfig.defaultLocale)}
         }`;
       },
     },
@@ -61,15 +54,14 @@ export default async function vuepo(pluginOptions: VuepoPluginOptions = {}): Pro
         if (req.url?.startsWith('/@translations/')) {
           const url = new URL(req.url, 'http://localhost');
           const localeId = url.searchParams.get('locale');
-          const locale = vuepoConfig.locales.find((l) => l.name === localeId);
 
-          if (!locale) {
+          if (!localeId || !vuepoConfig.locales.includes(localeId)) {
             res.statusCode = 404;
             return res.end();
           }
 
           const modules = server.moduleGraph.idToModuleMap.values();
-          const translations = await handler.getTranslations(locale, modules);
+          const translations = await handler.getTranslations(localeId, modules);
           res.statusCode = 200;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify(translations));

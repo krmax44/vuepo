@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { lstat, readFile } from 'node:fs/promises';
 import type { ModuleNode, OptimizedDepInfo, ResolvedConfig, ViteDevServer } from 'vite';
-import type { Locale, LocalizedTranslationTree, TranslationTree } from '../types';
+import type { LocalizedTranslationTree, TranslationTree } from '../types';
 import type { ModuleInfo, PluginContext, RenderedChunk } from 'rolldown';
 import { removeQueryString } from './utils';
 import { VuepoPackage } from './package';
@@ -197,7 +197,7 @@ export class VuepoVite {
   }
 
   public async getTranslations(
-    locale: Locale,
+    locale: string,
     modules: Iterable<ModuleInfo | ModuleNode>,
   ): Promise<TranslationTree> {
     const moduleIds = new Set<string>();
@@ -260,7 +260,7 @@ export class VuepoVite {
       if (!localeNeedsFile(locale, this.vuepoConfig.defaultLocale)) continue;
 
       const translations = await this.getTranslations(locale, modules);
-      tree[locale.name] = translations;
+      tree[locale] = translations;
 
       if (Object.keys(translations).length) hasMessages = true;
     }

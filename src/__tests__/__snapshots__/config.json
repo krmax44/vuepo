@@ -1,9 +1,5 @@
 {
-  "defaultLocale": {
-    "nPlurals": 2,
-    "name": "en",
-    "plural": [Function],
-  },
+  "defaultLocale": "en",
   "exclude": [
     "**/node_modules",
     "**/.git",
@@ -28,16 +24,8 @@
   "fuzzy": false,
   "globPattern": "./src/__tests__/fixtures/**/*.{vue,js,ts,jsx,tsx}",
   "locales": [
-    {
-      "nPlurals": 2,
-      "name": "en",
-      "plural": [Function],
-    },
-    {
-      "nPlurals": 2,
-      "name": "de",
-      "plural": [Function],
-    },
+    "en",
+    "de",
   ],
   "noObsolete": false,
   "omitHeader": false,

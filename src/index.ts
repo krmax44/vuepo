@@ -1,16 +1,11 @@
 import { Omnibus } from '@hypersphere/omnibus';
-import type {
-  Locale,
-  Message,
-  TemplateMessage,
-  TranslationRequest,
-  TranslationTree,
-} from './types';
+import type { Message, TemplateMessage, TranslationRequest, TranslationTree } from './types';
 import { localeNeedsFile } from './utils';
+import { getLocale, type Locale } from './locale';
 
 interface EventDefinitions {
-  'locale-changed': [locale: Locale];
-  'pre-locale-change': [locale: Locale];
+  'locale-changed': [locale: string];
+  'pre-locale-change': [locale: string];
 }
 
 export class Vuepo extends Omnibus<EventDefinitions> {
@@ -18,11 +13,11 @@ export class Vuepo extends Omnibus<EventDefinitions> {
   public currentLocale?: Locale;
 
   constructor(
-    public locales: Locale[],
-    public defaultLocale: Locale,
+    public locales: string[],
+    public defaultLocale: string,
   ) {
     super();
-    this.messages = Object.fromEntries(locales.map((l) => [l.name, {}]));
+    this.messages = Object.fromEntries(locales.map((l) => [l, {}]));
   }
 
   public clearMessages() {
@@ -41,56 +36,42 @@ export class Vuepo extends Omnibus<EventDefinitions> {
       );
     }
 
-    if (this.currentLocale && localeCode === this.currentLocale.name) {
-      await this.trigger('locale-changed', this.currentLocale);
+    if (this.currentLocale && localeCode === this.currentLocale.id) {
+      await this.trigger('locale-changed', this.currentLocale.id);
     }
   }
 
-  public getLocale(localeCode: string) {
-    const locale = this.locales.find((l) => l.name === localeCode);
-    if (!locale) throw new Error('The requested locale was not provided in `locales`.');
-
-    return locale;
-  }
-
   public async setLocale(localeCode: string) {
-    const locale = this.getLocale(localeCode);
-    await this.trigger('pre-locale-change', locale);
+    if (!this.locales.includes(localeCode))
+      throw new Error('The requested locale was not provided in `locales`.');
 
-    this.currentLocale = locale;
-    await this.trigger('locale-changed', locale);
+    await this.trigger('pre-locale-change', localeCode);
+
+    this.currentLocale = getLocale(localeCode);
+    await this.trigger('locale-changed', localeCode);
   }
 
   public interpolate(string: string, values: any[]): string {
     return values.reduce((s: string, v, i) => s.replace(`{${i}}`, v), string);
   }
 
-  public isPlural(n: number | undefined, locale: Locale): boolean {
-    return n !== undefined && locale.plural(n) != 0;
-  }
-
-  public getMessageIndex(n: number, locale: Locale): number {
-    // adapted from https://github.com/postalsys/gettext/blob/e9091c43801adc57c0ad1934c557eef3a6ed9315/src/plural-forms.ts
-    // (c) 2011-2024 Andris Reinman -- MIT LICENSE
-    const index = Math.trunc(+locale.plural(n));
-    if (!Number.isFinite(index) || index < 0) {
-      return 0;
-    }
-    return Math.min(index, locale.nPlurals - 1);
+  public isPlural(n: number | boolean | undefined): boolean {
+    if (!this.currentLocale) throw new Error('No locale is currently set');
+    return n !== undefined && this.currentLocale.messageIndex(n) !== 0;
   }
 
   public getMessage({ messageId, pluralId, context, n }: TranslationRequest): string {
-    const locale = this.currentLocale;
-    if (!locale) throw new Error('No locale is currently set');
+    if (!this.currentLocale) throw new Error('No locale is currently set');
+    const locale = this.currentLocale.id;
 
     const resolve = (m: Message): string => (typeof m === 'object' ? m.string : m);
 
     const resolvedMessage = resolve(messageId);
     const resolvedPlural = pluralId ? resolve(pluralId) : undefined;
 
-    let messages = this.messages[locale.name]?.[context ?? '']?.[resolvedMessage];
+    let messages = this.messages[locale]?.[context ?? '']?.[resolvedMessage];
 
-    const messageIndex = this.getMessageIndex(n ?? 1, locale);
+    const messageIndex = this.currentLocale.messageIndex(n ?? 1);
     const isPlural = messageIndex !== 0;
 
     let message = messages?.[messageIndex];
@@ -100,7 +81,7 @@ export class Vuepo extends Omnibus<EventDefinitions> {
       message = isPlural && resolvedPlural ? resolvedPlural : resolvedMessage;
 
       if (
-        this.currentLocale?.name !== this.defaultLocale.name ||
+        locale !== this.defaultLocale ||
         localeNeedsFile(this.defaultLocale, this.defaultLocale)
       ) {
         console.error('[vuepo] Did not find translation for message', resolvedMessage);

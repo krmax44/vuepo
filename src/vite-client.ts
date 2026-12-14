@@ -1,6 +1,5 @@
 import { Vuepo } from '.';
 import { VUEPO_VITE } from './const';
-import type { Locale } from './types';
 import { localeNeedsFile } from './utils';
 
 // @ts-expect-error
@@ -15,26 +14,25 @@ class VuepoVite extends Vuepo {
   private loadedModules: Record<string, Set<string>> = {};
   private loadingModules: Record<string, Set<string>> = {};
 
-  constructor(locales: Locale[], defaultLocale: Locale) {
+  constructor(locales: string[], defaultLocale: string) {
     super(locales, defaultLocale);
     this.on('pre-locale-change', (l) => this.loadMessages(l));
 
     import.meta.hot?.on('vuepo-locale-updated', async (data) => {
       const localeId = data?.locale;
-      const locale = vuepo.locales.find((l) => l.name === localeId);
 
-      if (vuepo.currentLocale && locale && localeId === vuepo.currentLocale.name) {
+      if (localeId && localeId === vuepo.currentLocale?.id) {
         await this.loadMessagesDev(localeId);
       }
     });
   }
 
-  public async loadMessages(locale: Locale, modules?: Set<string>) {
+  public async loadMessages(locale: string, modules?: Set<string>) {
     if (!localeNeedsFile(locale, this.defaultLocale)) return;
 
     return import.meta.env.MODE === 'development'
-      ? await this.loadMessagesDev(locale.name)
-      : await this.loadMessagesProd(locale.name, modules);
+      ? await this.loadMessagesDev(locale)
+      : await this.loadMessagesProd(locale, modules);
   }
 
   private async loadMessagesDev(locale: string) {
@@ -98,8 +96,8 @@ class VuepoVite extends Vuepo {
         this.registeredModules[locale] ??= new Set();
         this.registeredModules[locale].add(file);
 
-        if (this.currentLocale?.name === locale) {
-          await this.loadMessages(this.currentLocale, new Set([file]));
+        if (this.currentLocale?.id === locale) {
+          await this.loadMessages(this.currentLocale.id, new Set([file]));
         }
       }
     } catch (e) {

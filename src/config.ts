@@ -1,8 +1,6 @@
 import { z } from 'zod';
 import { name } from '../package.json';
-import { gettextFunctionsSchema, localeSchema, stringLocaleSchema } from './types';
-
-const locale = z.union([localeSchema, stringLocaleSchema]);
+import { gettextFunctionsSchema, localeNameSchema } from './types';
 
 export const extractionOptionsSchema = z.object({
   functions: gettextFunctionsSchema
@@ -13,8 +11,8 @@ export const extractionOptionsSchema = z.object({
       npgettext: ['npgettext'],
     })
     .describe('Map gettext functions, i.e. gettext() → $gt()'),
-  defaultLocale: locale.describe('Locale used in the source code, e.g., en'),
-  locales: z.array(locale).describe('List of locales, e.g., en, ar, de'),
+  defaultLocale: localeNameSchema.describe('Locale used in the source code, e.g., en'),
+  locales: z.array(localeNameSchema).describe('List of locales, e.g., en, ar, de'),
   outputDir: z.string().optional().default('./src/locale').describe('Path to save .po files to'),
   formatOutputPath: z
     .function({

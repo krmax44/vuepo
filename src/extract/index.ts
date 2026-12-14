@@ -16,11 +16,12 @@ import {
   type ExtractionOptions,
   type ExtractionOptionsInput,
 } from '../config';
-import type { CodeTranslation, GettextCall, Locale } from '../types';
+import type { CodeTranslation, GettextCall } from '../types';
 import { po, type GetTextTranslation, type GetTextTranslationRecord } from 'gettext-parser';
 import { z } from 'zod';
 import { localeNeedsFile, parseReference } from '../utils';
 import { createHeader } from './utils';
+import { getLocale } from '../locale';
 
 function isFuzzy(translation: GetTextTranslation) {
   return translation.comments?.flag?.split('\n').includes('fuzzy') ?? false;
@@ -46,8 +47,8 @@ async function loggedSpawn(command: string, args: string[], cwd?: string) {
 }
 
 export class MessageExtractor {
-  public locales: Locale[];
-  public defaultLocale: Locale;
+  public locales: string[];
+  public defaultLocale: string;
   public options: ExtractionOptions;
   public warnings: ExtractionException[] = [];
   public errors: ExtractionException[] = [];
@@ -191,7 +192,7 @@ export class MessageExtractor {
       if (!localeNeedsFile(locale, this.defaultLocale)) continue;
       let poExists;
 
-      const poFile = this.getPoFilePath(locale.name);
+      const poFile = this.getPoFilePath(locale);
 
       try {
         await access(poFile);
@@ -209,7 +210,7 @@ export class MessageExtractor {
           '--previous',
           '--backup=none',
           '--lang',
-          locale.name,
+          locale,
           poFile,
           potFile,
         ];
@@ -231,7 +232,7 @@ export class MessageExtractor {
           '--sort-by-file',
           '--force-po',
           '--lang',
-          locale.name,
+          locale,
           potFile,
           '--output',
           poFile,
@@ -252,19 +253,19 @@ export class MessageExtractor {
       const raise = (cat: ExtractionIssue[], translation: GetTextTranslation, message: string) =>
         cat.push({
           file,
-          locale: locale.name,
+          locale: locale,
           messageId: translation.msgid,
           context: translation.msgctxt ?? '',
           message,
         });
 
-      const file = this.getPoFilePath(locale.name);
+      const file = this.getPoFilePath(locale);
       let data: string;
 
       try {
         data = await readFile(file, 'utf-8');
       } catch (e) {
-        throw new Error(`Could not open po file for locale "${locale.name}"`, { cause: e });
+        throw new Error(`Could not open po file for locale "${locale}"`, { cause: e });
       }
 
       const parsed = po.parse(data);
@@ -292,8 +293,10 @@ export class MessageExtractor {
             raise(changed, translation, 'Translation is fuzzy');
           }
 
+          const { nPlurals } = getLocale(locale);
+
           const missingPlurals =
-            translation.msgstr.length < (translation.msgid_plural ? locale.nPlurals : 1);
+            translation.msgstr.length < (translation.msgid_plural ? nPlurals : 1);
           if (missingPlurals) {
             raise(untranslated, translation, 'Message plurals are not translated');
           }

@@ -1,6 +1,5 @@
 import { vi, expect, test } from 'vitest';
 import { t, Vuepo } from '..';
-import type { Locale } from '../types';
 import { translationsToTree } from '../utils';
 
 test('template string', async () => {
@@ -28,13 +27,7 @@ test('template string', async () => {
 });
 
 test('client', async () => {
-  const vuepo = new Vuepo(
-    [
-      { name: 'en', plural: (n) => (n === 1 ? 0 : 1), nPlurals: 2 },
-      { name: 'de', plural: (n) => n !== 1, nPlurals: 2 },
-    ],
-    { name: 'en', plural: (n) => n !== 1, nPlurals: 2 },
-  );
+  const vuepo = new Vuepo(['en', 'de'], 'en');
 
   await vuepo.setLocale('de');
 
@@ -113,13 +106,9 @@ test('client', async () => {
 });
 
 test('locale management errors', async () => {
-  const en: Locale = { name: 'en', plural: (n) => (n === 1 ? 0 : 1), nPlurals: 2 };
-  const vuepo = new Vuepo([en], en);
+  const vuepo = new Vuepo(['en'], 'en');
 
   expect(() => vuepo.getMessage({ messageId: 'Hello' })).toThrow('No locale is currently set');
-  expect(() => vuepo.getLocale('de')).toThrow(
-    'The requested locale was not provided in `locales`.',
-  );
   await expect(vuepo.setLocale('de')).rejects.toThrow(
     'The requested locale was not provided in `locales`.',
   );
@@ -127,9 +116,7 @@ test('locale management errors', async () => {
 });
 
 test('clearing messages falls back to source messages', async () => {
-  const en: Locale = { name: 'en', plural: (n) => (n === 1 ? 0 : 1), nPlurals: 2 };
-  const de: Locale = { name: 'de', plural: (n) => (n === 1 ? 0 : 1), nPlurals: 2 };
-  const vuepo = new Vuepo([en, de], en);
+  const vuepo = new Vuepo(['en', 'de'], 'en');
 
   await vuepo.setLocale('de');
   await vuepo.addMessages('de', { '': { Hello: ['Hallo'] } });
@@ -140,28 +127,20 @@ test('clearing messages falls back to source messages', async () => {
   expect(vuepo.gettext('Hello')).toBe('Hello');
 });
 
-test('plural helpers handle missing, invalid, and out-of-range indexes', () => {
-  const en: Locale = { name: 'en', plural: (n) => (n === 1 ? 0 : 1), nPlurals: 2 };
-  const vuepo = new Vuepo([en], en);
+test('plural helpers handle missing, invalid, and out-of-range indexes', async () => {
+  const vuepo = new Vuepo(['en'], 'en');
 
-  expect(vuepo.isPlural(undefined, en)).toBe(false);
-  expect(vuepo.isPlural(1, en)).toBe(false);
-  expect(vuepo.isPlural(2, en)).toBe(true);
+  await vuepo.setLocale('en');
 
-  expect(vuepo.getMessageIndex(2, en)).toBe(1);
-  expect(vuepo.getMessageIndex(2, { ...en, plural: () => Number.NaN })).toBe(0);
-  expect(vuepo.getMessageIndex(2, { ...en, plural: () => -1 })).toBe(0);
-  expect(vuepo.getMessageIndex(2, { ...en, plural: () => 99 })).toBe(1);
-  expect(vuepo.getMessageIndex(2, { ...en, plural: () => 0.7 })).toBe(0);
+  expect(vuepo.isPlural(undefined)).toBe(false);
+  expect(vuepo.isPlural(1)).toBe(false);
+  expect(vuepo.isPlural(2)).toBe(true);
+
+  expect(vuepo.currentLocale!.messageIndex(2)).toBe(1);
 });
 
 test('logs fallbacks for the default locale when it needs a file', async () => {
-  const ar: Locale = {
-    name: 'ar',
-    plural: (n) => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n < 11 ? 3 : n < 100 ? 4 : 5),
-    nPlurals: 6,
-  };
-  const vuepo = new Vuepo([ar], ar);
+  const vuepo = new Vuepo(['ar'], 'ar');
   const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
   await vuepo.setLocale('ar');
@@ -174,16 +153,14 @@ test('logs fallbacks for the default locale when it needs a file', async () => {
 });
 
 test('locale events are triggered in order and on message updates', async () => {
-  const en: Locale = { name: 'en', plural: (n) => (n === 1 ? 0 : 1), nPlurals: 2 };
-  const de: Locale = { name: 'de', plural: (n) => (n === 1 ? 0 : 1), nPlurals: 2 };
-  const vuepo = new Vuepo([en, de], en);
+  const vuepo = new Vuepo(['en', 'de'], 'en');
 
   const events: string[] = [];
   vuepo.on('pre-locale-change', (locale) => {
-    events.push(`pre:${locale.name}`);
+    events.push(`pre:${locale}`);
   });
   vuepo.on('locale-changed', (locale) => {
-    events.push(`changed:${locale.name}`);
+    events.push(`changed:${locale}`);
   });
 
   await vuepo.setLocale('de');

@@ -1,12 +1,15 @@
-import type { Locale, PoTranslation, TranslationTree } from './types';
+import { getLocale } from './locale';
+import type { PoTranslation, TranslationTree } from './types';
 
 export function parseReference(s: string): [string, number | undefined] {
   const result = /^(.*?):(\d+)$/.exec(s);
   return result?.[1] ? [result[1], parseInt(result[2]!)] : [s, undefined];
 }
 
-export function localeNeedsFile(locale: Locale, defaultLocale?: Locale): boolean {
-  return locale.name !== defaultLocale?.name || locale.nPlurals > 2;
+export function localeNeedsFile(localeCode: string, defaultLocaleCode?: string): boolean {
+  const locale = getLocale(localeCode);
+
+  return localeCode !== defaultLocaleCode || locale.nPlurals > 2;
 }
 
 export function translationsToTree(translations: PoTranslation[]): TranslationTree {

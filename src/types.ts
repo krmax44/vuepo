@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { getPlural } from './locale-list';
 
 export interface GettextCall {
   args: Array<string | number>;
@@ -52,26 +51,7 @@ export type TranslationRequest = {
   module?: string;
 };
 
-export const localeSchema = z.object({
-  // TODO: rename to id
-  name: z.string().nonempty(),
-  nPlurals: z.number().nonnegative(),
-  plural: z.function({
-    input: [z.number()],
-    output: z.union([z.number(), z.boolean()]),
-  }),
-});
-
-export type Locale = z.infer<typeof localeSchema>;
-
-export const stringLocaleSchema = z.string().pipe(
-  z.transform((name) => {
-    const plural = getPlural(name);
-    if (!plural) throw new Error(`Locale ${name} not recognized. Please define it manually.`);
-
-    return { name, nPlurals: plural.n, plural: plural.fn } as Locale;
-  }),
-);
+export const localeNameSchema = z.string().regex(/[a-zA-Z-_]+/);
 
 export const gettextFunctions = ['gettext', 'ngettext', 'pgettext', 'npgettext'] as const;
 export type GettextFunction = (typeof gettextFunctions)[number];

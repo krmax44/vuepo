@@ -7,10 +7,6 @@ import type { ModuleInfo, PluginContext, RenderedChunk } from 'rolldown';
 import type { ModuleNode, ResolvedConfig, ViteDevServer } from 'vite';
 import { extractionOptionsSchema } from '../../config';
 import { VuepoVite, type VuepoPluginOptions } from '../../vite-plugin/handler';
-import type { Locale } from '../../types';
-
-const en: Locale = { name: 'en', nPlurals: 2, plural: (n) => (n === 1 ? 0 : 1) };
-const de: Locale = { name: 'de', nPlurals: 2, plural: (n) => (n === 1 ? 0 : 1) };
 
 const clientModule = fileURLToPath(import.meta.resolve('vuepo/vite-client'));
 
@@ -47,8 +43,8 @@ function createHandler(
     extractionOptionsSchema.parse({
       root,
       outputDir: 'locale',
-      defaultLocale: en,
-      locales: [en, de],
+      defaultLocale: 'en',
+      locales: ['en', 'de'],
     }),
     config,
     server,
@@ -166,27 +162,24 @@ test('getTranslations merges main and dependency package translations', async ()
     dependencies: [{ package: 'dep-package', localeDir: 'locale' }],
   });
 
-  const deLocale = handler.vuepoConfig.locales.find((locale) => locale.name === 'de')!;
-  const enLocale = handler.vuepoConfig.locales.find((locale) => locale.name === 'en')!;
-
   const modules = [
     { id: mainModule },
     { id: undefined },
     { id: dependencyModule },
   ] as unknown as ModuleNode[];
 
-  await expect(handler.getTranslations(deLocale, modules)).resolves.toEqual({
+  await expect(handler.getTranslations('de', modules)).resolves.toEqual({
     '': {
       'Main message': ['Hauptnachricht'],
       'Dependency message': ['Abhängigkeit'],
     },
   });
 
-  await expect(handler.getTranslations(enLocale, modules)).resolves.toEqual({});
+  await expect(handler.getTranslations('en', modules)).resolves.toEqual({});
 
   // Query strings are stripped and the package lookup is cached.
   await expect(
-    handler.getTranslations(deLocale, [{ id: `${dependencyModule}?v=1` }] as ModuleNode[]),
+    handler.getTranslations('de', [{ id: `${dependencyModule}?v=1` }] as ModuleNode[]),
   ).resolves.toEqual({
     '': {
       'Dependency message': ['Abhängigkeit'],
@@ -196,7 +189,7 @@ test('getTranslations merges main and dependency package translations', async ()
   // Reuse an already discovered package for a previously unseen module.
   handler.packagesByModule.clear();
   await expect(
-    handler.getTranslations(deLocale, [{ id: dependencyModule }] as ModuleNode[]),
+    handler.getTranslations('de', [{ id: dependencyModule }] as ModuleNode[]),
   ).resolves.toEqual({
     '': {
       'Dependency message': ['Abhängigkeit'],

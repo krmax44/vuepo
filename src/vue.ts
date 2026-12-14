@@ -10,7 +10,7 @@ import {
   type Slot,
   type ComponentOptionsMixin,
 } from 'vue';
-import { gettextFunctions, type GettextFunction, type Locale } from './types';
+import { gettextFunctions, type GettextFunction } from './types';
 import { t, type Vuepo } from '.';
 
 const injectionKey = Symbol('vuepo-vue') as InjectionKey<Vuepo>;
@@ -74,7 +74,7 @@ export function useVuepo(_vuepo?: Vuepo) {
     };
   };
 
-  const currentLocale = ref<Locale | undefined>(vuepo.currentLocale);
+  const currentLocale = ref<string | undefined>(vuepo.currentLocale?.id);
   const unregisterCurrentLocale = vuepo.on('locale-changed', (locale) => {
     currentLocale.value = locale;
   });
@@ -137,7 +137,7 @@ export const Translate = defineComponent({
     if (!translation.value) return () => [];
 
     return () => {
-      const isPlural = vuepo.isPlural(n, vuepo.currentLocale!);
+      const isPlural = vuepo.isPlural(n);
       const childNodes = isPlural ? slots.plural?.() : slots.default?.();
 
       if (!childNodes) return translation.value;
