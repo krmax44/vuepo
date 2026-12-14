@@ -20,11 +20,11 @@ class VuepoVite extends Vuepo {
     this.on('pre-locale-change', (l) => this.loadMessages(l));
 
     import.meta.hot?.on('vuepo-locale-updated', async (data) => {
-      const localeName = data?.locale;
-      const locale = vuepo.locales.find((l) => l.name === localeName);
+      const localeId = data?.locale;
+      const locale = vuepo.locales.find((l) => l.name === localeId);
 
-      if (vuepo.currentLocale && locale && localeName === vuepo.currentLocale.name) {
-        await this.loadMessagesDev(localeName);
+      if (vuepo.currentLocale && locale && localeId === vuepo.currentLocale.name) {
+        await this.loadMessagesDev(localeId);
       }
     });
   }
@@ -90,13 +90,20 @@ class VuepoVite extends Vuepo {
   }
 
   public async register(fileByLocale: Record<string, string>) {
-    for (const [locale, file] of Object.entries(fileByLocale)) {
-      this.registeredModules[locale] ??= new Set();
-      this.registeredModules[locale].add(file);
+    try {
+      // wrap in big try, this method is called at the top
+      // of every chunk using vuepo!
 
-      if (this.currentLocale?.name === locale) {
-        await this.loadMessages(this.currentLocale, new Set([file]));
+      for (const [locale, file] of Object.entries(fileByLocale)) {
+        this.registeredModules[locale] ??= new Set();
+        this.registeredModules[locale].add(file);
+
+        if (this.currentLocale?.name === locale) {
+          await this.loadMessages(this.currentLocale, new Set([file]));
+        }
       }
+    } catch (e) {
+      console.error('[vuepo] Could not register module', e);
     }
   }
 }
