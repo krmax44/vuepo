@@ -2,7 +2,7 @@
 
 Modern `gettext` implementation with support for JavaScript, TypeScript, Vue and Vite, inspired by Django. Features:
 
-- Message extraction from JS(X), TS(X) and Vue files using GNU `xgettext`
+- Message extraction from JS(X), TS(X) and Vue files
 - Smart bundling: Only the strings and languages needed are loaded by the client
 - Customizable and versatile: Use your favorite i18n-library on the client, control how messages are loaded and integrate it with your backend.
 
@@ -24,30 +24,32 @@ npm create vite@latest
 npm install vuepo
 ```
 
+In your project root, create a config file for vuepo containing the locales of your app, and the locale used in your app's source (English in this example):
+
+```ts
+// vuepo.config.ts
+
+import { defineConfig } from 'vuepo/config';
+
+export default defineConfig({
+  locales: ['en', 'de'],
+  defaultLocale: 'en',
+});
+```
+
 Add the vuepo plugin to your Vite config:
 
 ```ts
+import { defineConfig } from 'vite';
+
 export default defineConfig({
-  plugins: [
-    vuepo({
-      localeDir: './src/locale',
-      locales: ['de', 'en'],
-      defaultLocale: 'en',
-    }),
-  ],
-  
-  // optional
-  build: {
-    manifest: true,
-  }
+  plugins: [vuepo()],
 });
 ```
 
 Then, start using vuepo in your app:
 
 ```js
-// main.js
-
 import { vuepo } from 'vuepo/vite-client';
 
 await vuepo.setLocale('de');
@@ -60,39 +62,55 @@ document.body.innerText = message;
 
 or, using Vue components:
 
+```ts
+// main.ts
+import { createApp } from 'vue';
+import App from './App.vue';
+import { vuepo } from 'vuepo/vite-client';
+import { createVuepo } from 'vuepo/vue';
+
+await vuepo.setLocale('en');
+
+createApp(App).use(createVuepo, vuepo).mount('#app');
+```
+
 ```vue
 <script setup>
 import { useVuepo, Translate } from 'vuepo/vue';
 
-const { _, ngettext, t } = useVuepo();
+const { _, ngettext, t, setLocale } = useVuepo();
 const n = 3;
 </script>
 
 <template>
+    <button @click="setLocale('en')">Set locale to English</button>
+    <button @click="setLocale('de')">Set locale to German</button>
+
     <h1>{{ _('Hello!') }}</h1>
 
-    <span>{{ ngettext(t`${n} notifications`, t`${n} notifications`, n) }}</span>
-
-    <Translate>
-        or use the component!
-    </Translate>
+    <span>{{ ngettext(t`${n} notification`, t`${n} notifications`, n) }}</span>
 </template>
 ```
 
 Now, extract the messages so you can translate them!
 
 ```sh
-vuepo extract --default-locale en --locales de --locales en --output-dir ./src/locale
+npx vuepo extract
 ```
 
-Which will create `.po` files at `./src/locale/de/LC_MESSAGES/messages.po`.
+Which will create `.po` files at `./src/locale/de/LC_MESSAGES/messages.po`. Translate them, and test it out! To make sure you haven't missed any translations, run:
+
+```sh
+npx vuepo check
+```
 
 When building for production (`npm run build`), the translation messages are placed alongside the chunks that need them:
 
 ```
 dist
 └───assets
-│   │   main-DGvoabug.js
+│   │   translations
+│   │   └───main-de-CxNuiLET.json
 │   │   main-DGvoabug.js.de.json
 ```
 
@@ -101,7 +119,7 @@ Optionally, a manifest is also created, which is handy if you want to render pre
 ```json
 {
     "assets/main-DGvoabug.js": {
-        "de": "assets/main-DGvoabug.js.de.json"
+        "de": "assets/translations/main-de-CxNuiLET.json"
     }
 }
 ```

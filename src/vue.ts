@@ -10,11 +10,21 @@ import {
   type Slot,
   type ComponentOptionsMixin,
 } from 'vue';
-import { gettextFunctions, type GettextFunction } from './types';
+import { gettextFunctions, type GettextFunction, type Locale } from './types';
 import { t, type Vuepo } from '.';
 
 const injectionKey = Symbol('vuepo-vue') as InjectionKey<Vuepo>;
 
+/**
+ * Register Vuepo globally to the app.
+ * @example
+ * ```js
+ * import { vuepo } from 'vuepo/vite-client';
+ * import { createVuepo } from 'vuepo/vue';
+ *
+ * createApp(App).use(createVuepo, vuepo).mount('#app');
+ * ```
+ */
 export const createVuepo: Plugin<[Vuepo]> = {
   install: (app, vuepo) => {
     app.provide('__vuepo', vuepo);
@@ -30,6 +40,15 @@ function translationRef() {
   return r;
 }
 
+/**
+ * Vue composition utility
+ * @param _vuepo Vuepo instance. Uses global instance by default.
+ * @example
+ * ```ts
+ * import { useVuepo } from 'vuepo/vue';
+ * const { gettext, ngettext, npgettext, pgettext, setLocale, currentLocale, t } = useVuepo();
+ * ```
+ */
 export function useVuepo(_vuepo?: Vuepo) {
   const vuepo = inject(injectionKey) ?? _vuepo;
 
@@ -55,7 +74,7 @@ export function useVuepo(_vuepo?: Vuepo) {
     };
   };
 
-  const currentLocale = ref(vuepo.currentLocale);
+  const currentLocale = ref<Locale | undefined>(vuepo.currentLocale);
   const unregisterCurrentLocale = vuepo.on('locale-changed', (locale) => {
     currentLocale.value = locale;
   });
@@ -89,10 +108,13 @@ interface TranslateProps {
 }
 
 /**
- * Experimental Vue component for translation.
- * @example <Translate>Hello!</Translate>
- * @example <Translate message="Hello!" />
+ * Vue component for translation.
  * @experimental
+ * @example
+ * ```vue
+ * <Translate>Hello!</Translate>
+ * <Translate message="Hello!" />
+ * ```
  */
 export const Translate = defineComponent({
   setup(props: TranslateProps, { slots }) {
@@ -159,6 +181,20 @@ function getSlotText(slot?: Slot) {
   return text.trim();
 }
 
+/**
+ * For use with Vue Options API.
+ * @example
+ * ```js
+ * export default {
+ *   mixins: [translateMixin],
+ *   computed: {
+ *     greeting() {
+ *       return this.gettext`Hello ${this.user}!`
+ *     }
+ *   }
+ * }
+ * ```
+ */
 export const translateMixin: ComponentOptionsMixin = {
   inject: ['__vuepo'],
   data() {
