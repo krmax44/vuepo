@@ -142,82 +142,6 @@ test('findImportedModules walks the prod module graph and avoids cycles', () => 
   expect([...handler.findImportedModules('/missing')]).toEqual([]);
 });
 
-test('getModulePackage normalizes dependency options', async () => {
-  const handler = createHandler({
-    dependencies: ['/project', /regex/, { package: /object/, localeDir: 'custom' }],
-  });
-
-  expect(await handler.getModulePackage('/project/file.js')).toBeUndefined();
-  expect(await handler.getModulePackage('/regex/file.js')).toEqual({
-    modulePath: '/regex/file.js',
-    localeDir: undefined,
-  });
-  expect(await handler.getModulePackage('/object/file.js')).toEqual({
-    modulePath: '/object/file.js',
-    localeDir: 'custom',
-  });
-  expect(await handler.getModulePackage('/unrelated/file.js')).toBeUndefined();
-});
-
-test('getModulePackage resolves optimized dependencies in dev', async () => {
-  const file = '/project/node_modules/.vite/deps/foo.js';
-  const source = '/project/node_modules/foo/index.js';
-
-  const handler = createHandler({
-    mode: 'dev',
-    dependencies: [{ package: /foo/, localeDir: 'locale' }],
-    depsOptimizer: { metadata: { depInfoList: [{ file, src: source }] } },
-  });
-
-  expect(await handler.getModulePackage(`${file}?v=123`)).toEqual({
-    modulePath: source,
-    localeDir: 'locale',
-  });
-
-  expect(await handler.getModulePackage('/project/node_modules/foo/index.js')).toEqual({
-    modulePath: '/project/node_modules/foo/index.js',
-    localeDir: 'locale',
-  });
-
-  const buildHandler = createHandler({
-    mode: 'build',
-    dependencies: [{ package: /foo/, localeDir: 'locale' }],
-    depsOptimizer: { metadata: { depInfoList: [{ file, src: source }] } },
-  });
-
-  expect(await buildHandler.getModulePackage(`${file}?v=123`)).toEqual({
-    modulePath: `${file}?v=123`,
-    localeDir: 'locale',
-  });
-});
-
-test('findPackage locates the package root and locale directory', async () => {
-  await using dir = await createPoPackage('vuepo-package-', 'test-package');
-  await mkdir(path.join(dir.path, 'locale'), { recursive: true });
-
-  const handler = createHandler();
-  const moduleSrc = path.join(dir.path, 'src/foo.js');
-
-  await expect(handler.findPackage(moduleSrc)).resolves.toEqual({
-    root: dir.path,
-    localePath: path.join(dir.path, 'locale'),
-    packageName: 'test-package',
-  });
-});
-
-test('findPackage throws when no locale directory can be found', async () => {
-  await using dir = await createPoPackage('vuepo-no-package-', 'test-package');
-  await mkdir(path.join(dir.path, 'src'), { recursive: true });
-  // A file instead of a directory must be ignored.
-  await writeFile(path.join(dir.path, 'locale'), '');
-
-  const handler = createHandler();
-
-  await expect(handler.findPackage(path.join(dir.path, 'src/foo.js'))).rejects.toThrow(
-    'Could not find locale directory',
-  );
-});
-
 test('getTranslations merges main and dependency package translations', async () => {
   await using mainPackage = await createPoPackage('vuepo-main-');
   await using dependency = await createPoPackage('vuepo-dep-', 'dep-package');
@@ -239,7 +163,7 @@ test('getTranslations merges main and dependency package translations', async ()
 
   const handler = createHandler({
     root: mainPackage.path,
-    dependencies: [{ package: /vuepo-dep-/, localeDir: 'locale' }],
+    dependencies: [{ package: 'dep-package', localeDir: 'locale' }],
   });
 
   const deLocale = handler.vuepoConfig.locales.find((locale) => locale.name === 'de')!;

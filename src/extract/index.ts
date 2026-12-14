@@ -229,6 +229,7 @@ export class MessageExtractor {
 
         await loggedSpawn('msgcat', [
           '--sort-by-file',
+          '--force-po',
           '--lang',
           locale.name,
           potFile,

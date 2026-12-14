@@ -3,11 +3,19 @@ import { lstat, readFile } from 'node:fs/promises';
 import type { ModuleNode, OptimizedDepInfo, ResolvedConfig, ViteDevServer } from 'vite';
 import type { Locale, LocalizedTranslationTree, TranslationTree } from '../types';
 import type { ModuleInfo, PluginContext, RenderedChunk } from 'rolldown';
-import { isDependency, removeQueryString } from './utils';
+import { removeQueryString } from './utils';
 import { VuepoPackage } from './package';
 import type { ExtractionOptions } from '../config';
 import { localeNeedsFile, translationsToTree } from '../utils';
 import { fileURLToPath } from 'node:url';
+import { LRUCache } from 'lru-cache';
+import { useAdapter } from '@type-cacheable/lru-cache-adapter';
+import { Cacheable, type CacheKeyBuilder } from '@type-cacheable/core';
+
+export const cacheClient = new LRUCache<string, any>({ max: 512 });
+export const cacheClientAdapter = useAdapter(cacheClient, false, {
+  excludeContext: false,
+});
 
 const MAIN_PACKAGE = Symbol();
 
@@ -19,6 +27,8 @@ export interface VuepoPluginOptions {
 const vuepoClientImports = new Set(
   ['vuepo', 'vuepo/vue', 'vuepo/vite-client'].map((m) => fileURLToPath(import.meta.resolve(m))),
 );
+
+const moduleIdCacheKey = ((args: [string]) => args[0]) as CacheKeyBuilder;
 
 export class VuepoVite {
   public mainPackage: VuepoPackage;
@@ -37,7 +47,7 @@ export class VuepoVite {
     this.mainPackage = new VuepoPackage(
       {
         root: config.root,
-        localePath: vuepoConfig.outputDir,
+        localeDir: vuepoConfig.outputDir,
         packageName: MAIN_PACKAGE,
       },
       vuepoConfig.locales,
@@ -125,37 +135,9 @@ export class VuepoVite {
     }
   }
 
-  public async getModulePackage(moduleId: string) {
-    // normalize dependency array
-    const validDeps = this.options.dependencies?.map((d) =>
-      typeof d === 'string' || d instanceof RegExp ? { package: d } : d,
-    );
-
-    const dependency = validDeps?.find((d) => isDependency(moduleId, d.package));
-
-    if (!dependency) return;
-
-    let modulePath = moduleId;
-
-    // in dev mode, some deps may be optimized by vite and need to be resolved first
-    // @ts-expect-error
-    const { environment } = this.pluginCtx;
-
-    if (environment.mode === 'dev') {
-      const normalizedModuleId = removeQueryString(moduleId);
-      const depInfoList = environment.depsOptimizer?.metadata.depInfoList;
-      const match = depInfoList?.find((d: OptimizedDepInfo) => d.file === normalizedModuleId);
-
-      if (match && match.src) {
-        modulePath = match.src;
-      }
-    }
-
-    return { modulePath, localeDir: dependency.localeDir };
-  }
-
-  public async findPackage(moduleSrc: string, localeDir = 'locale') {
-    let dir = path.dirname(moduleSrc);
+  @Cacheable({ client: cacheClientAdapter, cacheKey: moduleIdCacheKey })
+  public async findPackageRoot(modulePath: string) {
+    let dir = path.dirname(modulePath);
     let parentDir: string;
 
     while ((parentDir = path.dirname(dir)) !== dir) {
@@ -165,17 +147,53 @@ export class VuepoVite {
         // check if this dir contains package.json, i.e. is the package root, throws if not
         const packageJsonText = await readFile(packageJson, 'utf-8');
         const packageName = JSON.parse(packageJsonText).name as string;
-
-        const localePath = path.join(dir, localeDir);
-        const stats = await lstat(localePath);
-
-        if (stats.isDirectory()) return { root: dir, localePath, packageName };
+        return { packageName, root: dir };
       } catch {}
 
       dir = parentDir;
     }
+  }
 
-    throw new Error(`Could not find locale directory ("${localeDir}") of module "${moduleSrc}"`);
+  @Cacheable({ client: cacheClientAdapter, cacheKey: moduleIdCacheKey })
+  public async getModulePackage(moduleId: string) {
+    let modulePath = moduleId;
+
+    // in dev mode, some deps may be optimized by vite and need to be resolved first
+    // @ts-expect-error
+    const { environment } = this.pluginCtx;
+
+    if (environment.mode === 'dev') {
+      const depInfoList = environment.depsOptimizer?.metadata.depInfoList;
+      const match = depInfoList?.find((d: OptimizedDepInfo) => d.file === moduleId);
+
+      if (match && match.src) {
+        modulePath = match.src;
+      }
+    }
+
+    const pkg = await this.findPackageRoot(modulePath);
+    if (!pkg) return;
+
+    const { packageName, root } = pkg;
+
+    // normalize dependency array
+    const validDeps = this.options.dependencies?.map((d) =>
+      typeof d === 'string' || d instanceof RegExp ? { package: d } : d,
+    );
+
+    const dependency = validDeps?.find((d) =>
+      d.package instanceof RegExp ? d.package.test(packageName) : d.package === packageName,
+    );
+
+    if (!dependency) return;
+
+    const localeDir = path.join(root, dependency.localeDir ?? 'locale');
+    try {
+      const stats = await lstat(localeDir);
+      if (stats.isDirectory()) return { root, localeDir, packageName, moduleId, modulePath };
+    } catch {}
+
+    throw new Error(`Could not find locale directory ("${localeDir}") of module "${modulePath}"`);
   }
 
   public async getTranslations(
@@ -198,17 +216,14 @@ export class VuepoVite {
         const pkg = await this.getModulePackage(moduleId);
 
         if (pkg) {
-          const { localeDir } = pkg;
+          const { localeDir, root, packageName } = pkg;
           modulePath = pkg.modulePath;
-
-          const dependency = await this.findPackage(modulePath, localeDir);
-          const { packageName } = dependency;
 
           vuepoPackage = this.packages.get(packageName);
 
           if (!vuepoPackage) {
             vuepoPackage = new VuepoPackage(
-              dependency,
+              { localeDir, root, packageName },
               this.vuepoConfig.locales,
               this.vuepoConfig.defaultLocale,
             );
@@ -218,10 +233,11 @@ export class VuepoVite {
           vuepoPackage = this.mainPackage;
         }
 
-        vuepoPackage.ownedModules.set(moduleId, modulePath);
-        this.packagesByModule.set(moduleId, vuepoPackage);
+        if (moduleId !== modulePath) vuepoPackage.aliases.set(moduleId, modulePath);
       }
 
+      vuepoPackage.ownedModules.add(moduleId);
+      this.packagesByModule.set(moduleId, vuepoPackage);
       neededPackages.add(vuepoPackage);
     }
 
@@ -253,6 +269,6 @@ export class VuepoVite {
   }
 
   public clearCache() {
-    [this.mainPackage, ...this.packagesByModule.values()].forEach((p) => p.clearCache());
+    [this.mainPackage, ...this.packages.values()].forEach((p) => p.clearCache());
   }
 }
