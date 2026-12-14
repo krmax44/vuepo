@@ -55,6 +55,12 @@ export function useVuepo(_vuepo?: Vuepo) {
     };
   };
 
+  const currentLocale = ref(vuepo.currentLocale);
+  const unregisterCurrentLocale = vuepo.on('locale-changed', (locale) => {
+    currentLocale.value = locale;
+  });
+  unregisters.push(unregisterCurrentLocale);
+
   onUnmounted(() => {
     unregisters.forEach((unregister) => unregister());
   });
@@ -69,6 +75,7 @@ export function useVuepo(_vuepo?: Vuepo) {
     npgettext: wrap('npgettext'),
     getMessage: wrap('getMessage'),
     setLocale: vuepo.setLocale.bind(vuepo),
+    currentLocale,
     vuepo,
     t,
   };
@@ -82,9 +89,10 @@ interface TranslateProps {
 }
 
 /**
- * Vue component for translation.
+ * Experimental Vue component for translation.
  * @example <Translate>Hello!</Translate>
  * @example <Translate message="Hello!" />
+ * @experimental
  */
 export const Translate = defineComponent({
   setup(props: TranslateProps, { slots }) {
@@ -152,7 +160,7 @@ function getSlotText(slot?: Slot) {
 }
 
 export const translateMixin: ComponentOptionsMixin = {
-  inject: ['vuepo'],
+  inject: ['__vuepo'],
   data() {
     return {
       vuepoUnregisters: [],
@@ -164,9 +172,9 @@ export const translateMixin: ComponentOptionsMixin = {
       function (this: any, ...args: any) {
         const message = translationRef();
         const listener = () => {
-          message.value = this.vuepo[fn](...args);
+          message.value = this.__vuepo[fn](...args);
         };
-        const unregister = this.vuepo.on('locale-changed', listener);
+        const unregister = this.__vuepo.on('locale-changed', listener);
         this.vuepoUnregisters.push(unregister);
 
         listener();
